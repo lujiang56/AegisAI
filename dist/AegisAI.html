@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="zh-CN" data-server="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>AegisAI · 安全审计工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%239976ff' d='M16 1L30 6V16Q29 25 16 31Q3 25 2 16V6Z'/%3E%3Cpath fill='white' d='M6 21L16 5L26 21H21L16 13L11 21Z'/%3E%3C/svg%3E">
+<style>:root{
+ --bg:#0c0e14;--side:#101219;--pane:#151820;--on:#1c202b;--edge:#282c39;--hair:#232732;
+ --text:#f0f2fb;--muted:#9ba4b9;--dim:#818aa2;--purple:#ad98ff;--accent:#8c70ff;
+ --violet:#7657e9;--green:#49d8ad;--red:#ff727f;--amber:#fbb962;--blue:#609cff;
+ --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--rail:212px;
+ font:16px/1.5 Inter,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+ background:var(--bg);color:var(--text);font-synthesis:weight;
+}
+*{box-sizing:border-box;min-width:0}
+body,h1,h2,h3,p{margin:0}body{min-height:100vh}
+button,input,select,textarea{color:inherit;font:inherit;border:none;outline:none}
+button,a{touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;cursor:pointer;white-space:nowrap;padding:0;background:none;color:inherit;font-size:14px;font-weight:500;transition:background .14s,border-color .14s,color .14s,box-shadow .14s}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #ae98fe;outline-offset:2px}
+a{color:var(--purple);text-decoration:none}a:hover{text-decoration:underline}
+svg.icon{flex:none;display:inline-block;vertical-align:middle}
+code,.mono{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+h1{font-size:26px;font-weight:650;letter-spacing:-.6px;line-height:1.3}
+h2{font-size:16px;font-weight:650;letter-spacing:.1px}
+h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px}
+small{font-size:13px;font-weight:400}
+b,strong{font-weight:600}
+p{line-height:1.8;color:#bbc2d3;font-size:14px;margin:12px 0;overflow-wrap:anywhere}
+::selection{background:#624ab6;color:white}
+*{scrollbar-width:thin;scrollbar-color:#32384b transparent}
+.flex,.actions,.card-h,.list-h,.heading,header,.verdict,.detail-h,.location,.detail-actions,.modal-h,.modal-f,.pagination,.item,.chips{display:flex;align-items:center;gap:10px}
+.grow{flex:1}.violet{color:var(--purple)!important}.muted{color:var(--muted)}.block{display:block}.error{color:var(--red);margin-top:8px;font-size:14px}
+.primary,.secondary,.filter{height:37px;padding:0 15px;border:1px solid transparent;box-shadow:0 2px 4px #0002}
+.primary{color:white;border-color:#9980ff80;background:linear-gradient(140deg,#8767f4,#7252e9);box-shadow:0 2px 9px #5c34ff22,inset 0 1px #ffffff13}
+.primary:not(:disabled):hover{background:linear-gradient(135deg,#997fff,#8567fd);box-shadow:0 2px 14px #7a62eb44}
+.secondary,.filter{border-color:#323744;background:#1b1f29;color:#dfe3f0}
+.secondary:hover,.filter:hover,.icon-button:hover,.text-btn:hover,.project:hover{background:#272c39;color:white;border-color:#474d60}
+.icon-button,.text-btn{color:var(--muted);padding:5px;border-radius:6px}
+.icon-button{width:29px;height:29px;flex:none}
+.text-btn{font-size:13px;gap:6px}
+/* Shell */
+aside{background:var(--side);position:fixed;inset:0 auto 0 0;width:var(--rail);border-right:1px solid var(--hair);padding:0 14px 17px;display:flex;flex-direction:column;overflow-y:auto;z-index:15}
+.brand{display:flex;gap:9px;align-items:center;min-height:80px;padding-left:11px;margin-bottom:10px}
+.brand strong{font-size:24px;letter-spacing:-.9px;font-weight:700}
+.brand strong span{color:#ac97ff}
+.brand svg{width:33px;filter:drop-shadow(0 3px 6px #8567ff32);flex:none}
+nav{margin-bottom:30px}
+nav>small{color:#858da4;display:block;padding:15px 14px 10px;font-size:12px;letter-spacing:.8px;font-weight:500}
+nav>small:not(:first-child){margin-top:22px;border-top:1px solid var(--hair);padding-top:25px}
+.nav-link{width:100%;height:43px;padding:0 14px;gap:12px;justify-content:start;font-size:14px;color:#adb5c9;margin:2px 0;border:1px solid transparent}
+.nav-link svg{width:18px;height:18px}
+.nav-link b,.count{font-size:12px;margin-left:auto;color:#aeb6cb;background:#242837;padding:1px 7px;border-radius:6px;font-weight:500}
+.nav-link:hover,.local-card:hover{background:#191d28;color:#f0f2fb}
+.nav-link.active{border-color:#8a6af424;background:linear-gradient(100deg,#352961b5,#2c244aaa);color:#b9a6ff;font-weight:600}
+.nav-link.active .icon{stroke-width:2.1}
+.nav-link.active b{color:#c2b3ff;background:#58499961}
+.side-foot{margin-top:auto}
+.local-card{width:100%;background:linear-gradient(120deg,#1c2030,#161924);padding:14px;justify-content:start;border:1px solid var(--edge);margin-bottom:13px;gap:12px;position:relative;overflow:hidden;text-align:left}
+.local-card:after{content:"";position:absolute;inset:4px -12px 0 auto;width:38%;background:radial-gradient(#9370ff44 1px,transparent 1px) center/8px 8px;mask-image:linear-gradient(90deg,transparent,#000)}
+.server-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--purple);background:#8767ff21}
+.local-card small{display:flex;font-size:12px;align-items:center;color:#a8b2c9;gap:6px;margin-top:3px}
+.live,.flowstate i,.legend i,.risk i{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;background:currentColor}
+.live{color:var(--green);box-shadow:0 0 7px #49d8ad66}
+main{margin-left:var(--rail)}
+header{min-height:61px;border-bottom:1px solid var(--hair);font-size:14px;gap:14px;padding:0 clamp(20px,2.4vw,48px);background:#101219b0}
+header>.icon-button:first-child{margin-left:-5px}
+.crumb,.slash{color:var(--muted)}.slash{color:#535b71}
+.vline{width:1px;height:17px;background:#2e3341;flex:none}
+.project{max-width:38%;gap:8px;color:#ebedf6;font-size:14px;letter-spacing:.1px;padding:5px 6px;margin-left:-6px}
+.project span{overflow:hidden;text-overflow:ellipsis}
+.project svg:last-child{color:var(--muted)}
+.branch,.secure{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.branch{font-family:var(--mono);margin-left:-5px;color:#98a1bb}
+.secure svg{color:#74cfb5}
+.avatar{border:1px solid #a69ae846;border-radius:50%;width:31px;height:31px;background:linear-gradient(145deg,#504783,#2c2b4d);color:#ded8ff;font-weight:650}
+.content{padding:25px clamp(20px,2.4vw,48px) 40px;max-width:1680px;margin:auto}
+.heading{margin-bottom:22px;gap:12px}
+.demo,.tag{color:#9ca6bb;display:inline-flex;align-items:center;border-radius:5px;line-height:20px;font-size:12px;border:1px solid #343948;padding:0 7px;white-space:nowrap}
+.demo{background:#191d28;color:#aeb6c9;border-color:#303545}
+/* Overview */
+.card{border:1px solid var(--edge);background:var(--pane);border-radius:13px;box-shadow:0 4px 10px #00000008;overflow:hidden}
+.overview,.split{display:grid;gap:18px;align-items:stretch}
+.overview{grid-template-columns:minmax(292px,.91fr) 2fr;margin-bottom:19px}
+.card-h{height:54px;gap:9px}
+.card-h .icon-button{margin-left:-6px;color:#778198}
+.card-h .icon-button .icon{width:15px;height:15px}
+.riskCard,.pipeline{padding:0 21px 15px}
+.riskBody{display:flex;align-items:center;gap:clamp(20px,2vw,42px);height:108px;margin-top:-2px;margin-bottom:2px}
+.donut{position:relative;display:grid;place-items:center;width:107px;flex:none}
+.donut svg{width:100%;height:auto;transform:rotate(-.75deg)}
+.high{color:var(--red)}.medium{color:var(--amber)}.low{color:var(--blue)}
+.donut span{position:absolute;display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:12px;gap:1px}
+.donut b{line-height:1.15;color:white;font-size:29px;font-weight:650;letter-spacing:-.5px}
+.legend{flex:1;display:grid;gap:4px}
+.legend button{display:grid;grid-template-columns:8px minmax(28px,1fr) 24px 38px;padding:4px 5px;gap:8px;align-items:center;text-align:left}
+.legend button:hover,.legend button.lit{background:#252938}
+.legend i{height:8px;width:8px;border-radius:3px}
+.legend b,.legend small{text-align:right;font-variant-numeric:tabular-nums}
+.legend span{color:#c2c9d9;font-weight:400;font-size:14px}
+.legend b{color:var(--text);font-size:15px}.legend small{color:#939db3}
+.pipeline{background:linear-gradient(165deg,#1a1c2c60,transparent 60%),radial-gradient(ellipse 40% 95% at 70% 67%,#7851ff0c,transparent),var(--pane);position:relative;isolation:isolate}
+.pipeline:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#8885b51d .85px,transparent 1px) center/14px 14px;mask-image:linear-gradient(transparent,#000 45%,#000 70%,transparent)}
+.flowstate{color:#f4bd73;font-size:12px;display:flex;align-items:center;gap:6px;line-height:22px;border-radius:6px;background:#f3ad4212;padding:0 8px}
+.flowstate i{width:5px;height:5px}
+.rerun{font-size:13px}
+.rerun .icon{width:15px}
+.flow{display:flex;align-items:center;padding:12px 0 0;margin:0 -7px}
+.step{width:16.666%;flex-direction:column;gap:11px;position:relative;color:#c9cede;font-weight:400;font-size:14px}
+.node{display:grid;place-items:center;position:relative;border-radius:13px;color:#b29bff;border:1px solid #504379;background:linear-gradient(145deg,#342b53,#252039);width:46px;height:46px;box-shadow:inset 0 1px 2px #ffffff06;transition:transform .17s}
+.node b{display:grid;place-items:center;position:absolute;right:-5px;top:-5px;color:#082d24;background:#69e4bc;width:17px;height:17px;border-radius:50%;border:2px solid #171923}
+.node b svg{stroke-width:3.4}
+.step:not(:last-child):after{content:"";position:absolute;top:23px;left:calc(50% + 30px);width:calc(100% - 60px);height:1px;background:repeating-linear-gradient(90deg,#7663b9 0px 4px, transparent 4px 7px)}
+.step.current:after{background:repeating-linear-gradient(90deg,#42465b 0px 4px,transparent 4px 7px)}
+.step.current .node{color:white;background:linear-gradient(145deg,#9273ff,#6f4ae7);border-color:#af9aff;box-shadow:0 0 0 5px #8764ff17,0 2px 20px #7954ff38}
+.step.current{color:#b5a2ff;font-weight:550}
+.step.future .node{background:#20232e;border-color:#353949;color:#8690a7}
+.step.future{color:#8b94aa}
+.step:hover .node{transform:translateY(-3px)}
+.working .node{animation:pulse .65s alternate infinite}
+@keyframes pulse{to{box-shadow:0 0 25px #9b72ff66}}
+/* Queue */
+.split{grid-template-columns:minmax(0,1.23fr) minmax(398px,1fr);align-items:start}
+.list-h{height:64px;padding:0 20px;gap:9px}
+.count{margin-left:0;font-size:13px;font-variant-numeric:tabular-nums}
+.search{display:flex;align-items:center;gap:7px;padding:0 10px;background:#10131a;border:1px solid #303544;border-radius:7px;height:33px;color:#8b95ae}
+.search:focus-within{border-color:#8766f0;box-shadow:0 0 0 2px #8766f018}
+input,textarea,select{background:#0f121a;padding:10px 12px;border-radius:8px;border:1px solid #363a4c;font-size:14px}
+.search input{background:transparent;border:none;outline:none;padding:0;font-size:13px;width:114px;color:var(--text)}
+input::placeholder,textarea::placeholder{color:#7f899e}
+.filter{height:33px;font-size:13px;padding:0 10px;gap:6px;border-radius:7px}
+.filter .icon{width:15px}
+.filter.on{color:#c5afff;background:#27213f;border-color:#6047a8}
+.chips{padding:0 20px 12px}
+.listrow{display:grid;grid-template-columns:60px minmax(0,1fr) 102px 13px;gap:12px;align-items:center;width:100%;height:70px;border-radius:0;border-top:1px solid var(--hair);color:#dce2ef;text-align:left;padding:0 19px;border-left:3px solid transparent}
+.full .listrow{grid-template-columns:9% minmax(0,1fr) 24% 120px 18px}
+.rulecol{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.listrow.thead{height:36px;color:#909ab1;background:#12151e;font-size:13px}
+.thead>span:nth-last-child(2){padding-left:7px}
+button.listrow:hover{background:#1b202b}
+.listrow.selected{background:linear-gradient(90deg,#30274b,#242138);border-left-color:#9b7bff}
+.listrow>.icon{color:#747f98;justify-self:end}
+.listrow.selected>.icon{color:#b19bff}
+.r-title{display:flex;flex-direction:column;gap:4px}
+.r-title strong,.r-title code{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.r-title strong{font-weight:500;font-size:14px;color:#edf0f9}
+.r-title code,.location code{color:#94a0b8;font-size:12.5px}
+.risk,.label{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:500;border-radius:6px;line-height:24px;padding:0 8px;white-space:nowrap;justify-self:start}
+.risk{font-size:12px;line-height:23px}
+.risk i{width:5px;height:5px}
+.risk.high,.label.failed{background:#fb546b1c;color:#ff808e}
+.risk.medium{background:#eea4381c;color:#f7bc68}
+.risk.low{background:#518ced20;color:#7aafff}
+.label.fix{background:#9973ff1e;color:#b59aff}
+.label.review{color:#f0bf7b;background:#e9a63b1a}
+.label.noise{color:#a8b4cb;background:#78839b20}
+.label.passed,.label.dismissed{color:#5edeb6;background:#46cbaf1a}
+.pagination{border-top:1px solid var(--hair);padding:0 19px;min-height:49px;color:#959fb5;font-size:13px}
+.pagination button{border:1px solid #303545;height:26px;width:26px}
+.pagination button svg{width:14px}
+/* Detail */
+.detail{display:flex;flex-direction:column;min-height:570px;scroll-margin-top:14px}
+.detail-h,.detail-title,.location,.tabs,.detail-body,.detail-actions{padding-left:22px;padding-right:22px}
+.detail-h{padding-top:17px;gap:10px}
+.detail-h .icon-button{margin-right:-5px}
+.id{color:var(--muted)}
+.detail-title{font-size:19px;letter-spacing:-.2px;margin:10px 0 5px;overflow-wrap:anywhere}
+.location{color:#8c97b3;gap:6px}
+.tabs{display:flex;gap:27px;margin-top:13px;border-bottom:1px solid var(--edge)}
+.tabs button{border-bottom:2px solid transparent;border-radius:0;color:#9ea8bf;height:42px}
+.tabs button:hover{color:#d5cff9}.tabs button.active{color:#b09aff;border-color:#a082ff;font-weight:600}
+.detail-body{padding-top:18px;padding-bottom:19px;flex:1}
+.verdict{gap:9px;flex-wrap:wrap}
+.verdict h3 svg,.subheading svg{color:#ab93ff}
+.score{font-size:12px;color:var(--muted)}
+.score b{font-family:var(--mono);font-size:14px;color:#c2afff;margin-left:2px}
+.evidence{margin:9px 0 17px;font-size:14px;line-height:1.72;color:#bbc3d7}
+.subheading{margin:14px 0 10px;font-size:14px}
+.codebox{border-radius:9px;overflow:hidden;background:#0d1017;border:1px solid #2b303d}
+.codebar{background:#191d27;display:flex;align-items:center;gap:8px;color:#a0acc4;border-bottom:1px solid var(--edge);padding:8px 12px}
+.codebar code{font-size:12px}.codebar span{margin-left:auto;font-size:11px;letter-spacing:.8px;color:#8e99b1}
+.lines{padding:7px 0}
+.code-line{display:grid;grid-template-columns:28px 23px 1fr;align-items:center;font:13px/1.85 var(--mono);color:#c5bbea}
+.code-line span{color:#758199;text-align:right;user-select:none;font-size:12px}.code-line b{text-align:center}
+.code-line em{color:#9ec4f9;font-style:normal}
+.code-line code{white-space:pre-wrap}
+.code-line.minus{background:#ee526420;color:#ff8695}
+.code-line.plus{background:#31ce9620;color:#6ce3b3}
+.code-line.minus em,.code-line.plus em{color:inherit}
+.detail-actions{padding-top:15px;padding-bottom:15px;border-top:1px solid var(--edge)}
+.detail-actions .secondary,.detail-actions .primary{font-size:14px;padding:0 13px}
+.ref{font-size:13px;display:flex;gap:7px;align-items:center;margin:8px 0;width:fit-content}
+.trace{padding:0 4px}
+.trace>div{margin-left:6px;position:relative;border-left:1px solid #403359;padding:0 0 17px 20px}
+.trace>div:last-child{border-left-color:transparent;padding-bottom:0}
+.trace>div:before{content:"";width:8px;height:8px;border-radius:50%;position:absolute;left:-4.5px;top:7px;background:var(--purple);box-shadow:0 0 0 4px #29253c}
+.trace b{font-size:14px}.trace p{margin:2px 0 0;font-size:13px}
+.note{background:#222037;border:1px solid #383154;border-radius:8px;color:#c7bafa;font-size:14px;line-height:1.8;padding:11px 14px;margin:13px 0;overflow-wrap:anywhere}
+.note svg{vertical-align:-3px;margin-right:5px}
+.checklist{font-size:14px;line-height:2.1;color:#c8d1e4;margin:12px 0}
+.checklist svg{color:var(--green);margin-right:8px}
+.outputs{display:grid;gap:6px;color:var(--muted)}
+.outputs code{display:block;background:#0e111a;padding:10px 14px;border-radius:6px;color:#c6d4eb}
+.context{font-size:14px;color:var(--muted);margin-bottom:14px}
+.context summary{color:var(--purple);cursor:pointer}
+.context pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c0f17;color:#c9d3e8;padding:12px;border-radius:7px;font:13px/1.6 var(--mono)}
+/* Auxiliary screens */
+.padded{padding:24px}
+.padded>.flex>.search input{width:210px}
+.subcard{margin-top:18px}
+.item{min-height:70px;gap:18px;border-top:1px solid var(--edge);padding:14px 0;font-size:14px;overflow-wrap:anywhere}
+.item code{color:var(--muted)}.item h3{display:block;font-size:14px;font-weight:500}
+.padded>.flex,.padded>h2{margin-bottom:15px}
+.docgrid,.experiment{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.docgrid article{background:#11141d;border:1px solid var(--edge);border-radius:10px;padding:18px 21px;display:flex;align-items:start;flex-wrap:wrap}
+.docgrid article>.mono{margin-left:auto}
+.docgrid h3,.docgrid p{width:100%}.docgrid h3{margin-top:13px;font-size:16px}
+.docgrid .ref{margin:auto 0 0}
+.metrics{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0;justify-content:space-evenly;background:#10131b;border-radius:10px;border:1px solid var(--hair)}
+.metrics div{padding:18px 22px;flex:1;white-space:nowrap;min-width:110px}
+.metrics span{color:var(--muted);font-size:13px}
+.metrics b{display:block;font-size:24px;letter-spacing:-.5px;margin-top:6px}
+.experiment{gap:5%;padding:10px 0 0}
+input[type=range]{width:100%;padding:0;margin:20px 0 0;accent-color:#9977ff}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}
+td,th{padding:9px;text-align:center;border:1px solid #303443}
+th{font-weight:450;color:#aab3cc;font-size:13px;background:#191c28}.diag{background:#44387370;color:#c4b3ff}.wrong{color:var(--amber)}
+.empty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:65px 16px;color:var(--muted);font-size:14px}
+.empty svg{color:var(--purple)}
+/* Dialogs */
+dialog{border:1px solid #393d4f;padding:0;border-radius:15px;background:#191c26;color:var(--text);width:min(490px,94vw);max-height:91dvh;box-shadow:0 22px 100px #0008;overflow:auto}
+dialog.wide{width:min(655px,94vw)}
+dialog::backdrop{background:#03050bbb;backdrop-filter:blur(4px)}
+.modal-h,.modal-f{padding:15px 22px;border-bottom:1px solid var(--edge)}
+.modal-h h2{font-size:17px}
+.modal-body{padding:21px 23px}
+.modal-body>p:first-child{margin-top:0}.modal-body>p:last-child{margin-bottom:0}
+.modal-f{border-top:1px solid var(--edge);border-bottom:none;justify-content:flex-end}
+.modal-body .detail{margin:-20px -22px;border:none}
+.modal-body label{display:block;font-size:14px;color:#c5ccdd;margin-bottom:14px}
+label select,label textarea{display:block;width:100%;margin-top:8px;color:white}
+label select{appearance:none;background:#10131b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23bbc2d6' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 19px no-repeat}
+textarea{resize:vertical;height:108px}
+.drop{width:100%;display:flex;flex-direction:column;gap:9px;min-height:157px;background:#211e35;border:1px dashed #765de0;color:var(--purple)}
+.drop span{font-size:13px;color:var(--muted)}
+.settings>div{display:flex;align-items:center;justify-content:space-between;padding:11px 0;gap:10px;border-bottom:1px solid var(--hair);font-size:14px}
+#toast{pointer-events:none;position:fixed;z-index:100;bottom:28px;left:50%;transform:translate(-50%,16px);padding:11px 20px;border-radius:10px;background:#292d40;color:#eeeffa;border:1px solid #414762;box-shadow:0 9px 36px #0005;opacity:0;transition:.2s;font-size:14px;max-width:94vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* Adaptive layout */
+@media(min-width:1550px){
+ :root{--rail:236px}.split{grid-template-columns:1.15fr 1fr}.listrow{height:75px}
+ .detail{min-height:600px}.r-title strong{font-size:15px}.donut{width:114px}.riskBody{gap:38px}
+ .riskCard,.pipeline{padding:0 27px 18px}.riskBody{margin-top:6px}
+ .flow{padding-top:17px}.node{width:50px;height:50px}
+ .legend{gap:5px}.legend button{grid-template-columns:8px 1fr 28px 48px;gap:10px}
+}
+@media(min-width:761px){
+ .compact{--rail:74px}
+ .compact aside{padding-left:10px;padding-right:10px}
+ .compact .brand{padding-left:0;justify-content:center}
+ .compact aside :is(.nav-link span,.nav-link b,nav>small,.local-card span:not(.server-icon),.brand strong){display:none}
+ .compact :is(.nav-link,.local-card){justify-content:center;padding:0}
+ .compact .local-card{height:45px}
+ .compact nav .nav-link:nth-last-child(3){margin-top:33px}
+}
+@media(max-width:1300px){
+ :root{--rail:188px}
+ aside{padding:0 11px 14px}.nav-link{padding:0 12px;gap:10px}
+ .content{padding:22px 22px 32px}.overview,.split{gap:14px}
+ .overview{grid-template-columns:minmax(286px,.92fr) 2fr}
+ .riskCard,.pipeline{padding-left:16px;padding-right:16px}
+ .split{grid-template-columns:minmax(0,1.15fr) minmax(384px,1fr)}
+ .list-h{padding:0 15px}.listrow{padding:0 13px;gap:9px;grid-template-columns:55px minmax(0,1fr) 94px 13px}
+ .riskBody{gap:14px}.donut{width:100px}.legend button{gap:6px}
+ .detail-h,.detail-title,.location,.tabs,.detail-body,.detail-actions{padding-left:17px;padding-right:17px}
+ .card-h{height:52px}.step{font-size:13px}.search input{width:98px}
+ .node{height:42px;width:42px}.step:not(:last-child):after{top:21px}
+}
+@media(min-width:1051px) and (max-width:1160px){
+ :root{--rail:165px}.content{padding:20px 16px}.heading{margin-bottom:16px}
+ .listrow{grid-template-columns:51px minmax(0,1fr) 90px;gap:8px}
+ .listrow>.icon,.thead>span:last-child{display:none}
+ .label{font-size:12px}.detail-actions{gap:6px}
+ .search input{width:80px}.brand{padding-left:2px}.brand strong{font-size:22px}
+ .side-foot .local-card{padding:10px 9px}.full .listrow{grid-template-columns:9% minmax(0,1fr) 24% 105px}
+}
+@media(max-width:1050px){
+ :root{--rail:174px}
+ .split{grid-template-columns:1fr}.overview{grid-template-columns:1fr 1.5fr}
+ .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:7px 0 4px}
+ .step{width:auto;gap:5px;font-size:12px}
+ .step:nth-child(3):after{display:none}.node{width:36px;height:36px;border-radius:10px}.node>.icon{width:19px}
+ .step:not(:last-child):after{top:18px}
+ .riskBody{height:auto;flex-direction:column;align-items:center;gap:4px}.legend{width:90%;gap:0}
+ .legend button{padding:1px 3px}.legend b{font-size:13px}.legend span{font-size:13px}
+ .donut{width:90px}.donut b{font-size:23px}
+ .flowstate{display:none}.branch{display:none}
+ .listrow{height:63px}.detail{min-height:unset}.detail-body{padding:20px}
+ .docgrid,.experiment{grid-template-columns:1fr;gap:20px}
+ .experiment{padding-bottom:10px}
+ .detail-actions .grow:empty{flex:1}
+ .full .listrow{grid-template-columns:60px 1fr 95px 14px}.rulecol{display:none}
+ .padded{padding:17px}
+}
+@media(max-width:760px){
+ :root{--rail:0px}.heading{flex-wrap:wrap;gap:10px;margin-bottom:15px}
+ h1{font-size:23px}header{padding:0 15px;gap:11px;min-height:52px}
+ .content{padding:17px 13px 30px}
+ aside{width:207px;display:none}.menu aside{display:flex}
+ .menu .scrim{position:fixed;inset:0;background:#050711ad;z-index:14}
+ .overview{gap:10px;margin-bottom:13px}.branch,.crumb,.slash,.secure,.secure+.vline{display:none}
+ .project{max-width:58%}
+ .actions{gap:7px}.actions button{height:34px;padding:0 11px;font-size:13px}
+ .card-h{height:44px}.card-h h2,.list-h h2{font-size:15px}
+ .list-h{height:55px;gap:7px}
+ .riskCard,.pipeline{padding:0 12px 12px}
+ .riskBody{margin-top:0}.flow{gap:12px 0}.step:not(:last-child):after{display:none}
+ .item{gap:10px;flex-wrap:wrap}.item .grow{min-width:120px}
+ .metrics div{padding:13px 16px}.metrics b{font-size:21px}.metrics{margin:14px 0}
+ .flex{flex-wrap:wrap}.padded>.flex>.search{max-width:63%}
+ .detail-actions{flex-wrap:wrap}
+}
+@media(max-width:540px){
+ .heading .actions{flex-basis:100%}.heading .actions button{flex:1}
+ .overview{grid-template-columns:1fr}
+ .riskBody{height:85px;flex-direction:row;gap:18px;margin:0 12px 2px}
+ .riskCard .card-h{height:37px}.donut{width:83px}
+ .legend{gap:2px}.legend button{padding:2px;gap:10px}
+ .flow{display:flex;gap:0;padding:3px 1px;margin:0 -6px}.step{width:16.666%;font-size:11px;gap:7px}
+ .node{height:32px;width:32px}.node>.icon{width:17px}
+ .flowstate{display:flex}.list-h{padding:0 11px}.search{padding:0 7px}.search input{width:68px}
+ .listrow{grid-template-columns:46px 1fr 78px;gap:8px;padding:0 9px}
+ .full .listrow{grid-template-columns:46px 1fr 78px}
+ .listrow>.icon,.thead>span:last-child{display:none}
+ .listrow .risk{padding:0 6px}.listrow .label{font-size:12px;padding:0 6px;gap:4px}
+ .r-title strong{font-size:13px}.r-title code{font-size:12px}
+ .filter{padding:0 8px}.detail-title{font-size:17px}.score{font-size:12px}
+ .detail-body{padding:15px}.tabs{gap:20px}.verdict{gap:7px}
+ .detail-actions .secondary,.detail-actions .primary{padding:0 9px;font-size:13px}
+ .item .mono{font-size:12px}.metrics div{flex-basis:40%}
+ .modal-body{padding:16px}.modal-body .detail{margin:-15px}
+ .modal-f{flex-wrap:wrap;padding:12px}.modal-f button{padding:0 11px}
+ .item .label{font-size:12px}td,th{padding:7px 3px;font-size:12px}
+ .padded>.flex>.search{max-width:100%}.docgrid article{padding:15px}
+}
+@media(max-width:385px){.flow{display:grid}.step{width:100%}.list-h .count,.listrow .label svg,.verdict .score .mono{display:none}.tabs{gap:14px}}
+@media(min-width:1051px) and (max-height:930px){
+ header{min-height:54px}.heading{margin-bottom:17px}.content{padding-top:19px}
+ .riskCard,.pipeline{padding-bottom:11px}.overview{margin-bottom:15px}
+ .riskBody{height:96px;margin-top:0}.donut{width:98px}.card-h{height:48px}.flow{padding-top:9px}
+ .listrow{height:65px}.list-h{height:59px}.detail{min-height:536px}.detail-body{padding-top:15px;padding-bottom:15px}
+ .detail-actions{padding-top:12px;padding-bottom:12px}.brand{min-height:70px}
+}
+@media(min-width:1051px) and (max-height:815px){
+ header{min-height:49px}.heading{margin-bottom:13px}.content{padding-top:14px}.heading h1{font-size:24px}
+ .riskCard,.pipeline{padding-bottom:9px}.overview{margin-bottom:12px}
+ .riskBody{height:85px}.donut{width:86px}.donut b{font-size:23px}.card-h{height:42px}
+ .flow{padding-top:5px}.step{gap:8px}.node{width:40px;height:40px}.step:not(:last-child):after{top:20px}
+ .legend{gap:0}.legend button{padding:2px 5px}.listrow{height:59px}.listrow.thead{height:32px}
+ .list-h{height:52px}.pagination{min-height:42px}.detail{min-height:482px}
+ .detail-h{padding-top:10px}.detail-title{margin:5px 0 3px;font-size:18px}
+ .tabs{margin-top:7px}.tabs button{height:38px}.detail-body{padding-top:12px;padding-bottom:11px}
+ .evidence{margin:7px 0 9px}.subheading{margin:9px 0 7px}
+ .code-line{line-height:1.68}.codebar{padding:7px 12px}.lines{padding:4px 0}
+ .detail-actions{padding-top:10px;padding-bottom:10px}
+ .brand{min-height:63px;margin-bottom:2px}nav>small:not(:first-child){margin-top:17px;padding-top:18px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" accept=".sarif,.json,application/json" id="source" hidden>
+<script>
+const DATA={"docs":[{"id":"SECURE","title":"会话 Cookie 的 Secure 属性","cwe":"CWE-614","topic":"会话管理","keywords":"cookie secure https 传输 标记 加密","body":"为 HTTPS 会话设置 Secure，限制浏览器通过加密连接发送 Cookie。核对网关后的最终响应。","url":"https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#secure-attribute"},{"id":"LOG","title":"日志中的敏感字段","cwe":"CWE-532","topic":"日志安全","keywords":"logging log token 日志 脱敏 凭据 authorization","body":"写入日志前移除或脱敏访问令牌和会话标识，只保留排障必需的请求编号等字段。","url":"https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude"},{"id":"ERROR","title":"异常响应的信息边界","cwe":"CWE-209","topic":"异常处理","keywords":"traceback debug exception stack error 异常 堆栈 错误","body":"对外返回通用错误和追踪编号，详细的异常信息仅保留在受控的内部日志中。","url":"https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"},{"id":"HTTPONLY","title":"限制脚本读取会话 Cookie","cwe":"CWE-1004","topic":"会话管理","keywords":"httponly cookie 脚本 会话 属性","body":"对无需由页面脚本读取的会话 Cookie 设置 HttpOnly。检查实际的 Set-Cookie 响应。","url":"https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#httponly-attribute"},{"id":"CACHE","title":"敏感响应的缓存策略","cwe":"CWE-525","topic":"响应头","keywords":"cache no-store control 存储 缓存 敏感","body":"敏感页面如无需存储，可设置 Cache-Control 为 no-store。对公开静态资源单独制定策略。","url":"https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html#cache-control"},{"id":"MIME","title":"明确响应的媒体类型","cwe":"CWE-693","topic":"响应头","keywords":"mime nosniff x-content-type-options 嗅探 媒体 类型","body":"声明正确的 Content-Type，并将 X-Content-Type-Options 设为 nosniff，限制浏览器自行推断类型。","url":"https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html#x-content-type-options"},{"id":"SAMESITE","title":"明确跨站 Cookie 策略","cwe":"CWE-1275","topic":"会话管理","keywords":"cookie samesite lax strict 跨站 策略","body":"根据跨站登录等业务需求显式选择 SameSite 策略，并在实际登录流程中验证兼容性。","url":"https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#samesite-attribute"},{"id":"REFERRER","title":"控制来源信息范围","cwe":"CWE-200","topic":"响应头","keywords":"referrer policy 来源 隐私 跳转 域名","body":"根据来源信息的用途配置 Referrer-Policy，检查跨站跳转时发送的信息范围。","url":"https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html#referrer-policy"}],"sample":{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"Aurora Policy Lab","rules":[{"id":"AURORA.SECURE","shortDescription":{"text":"会话 Cookie 的 Secure 属性"},"properties":{"tags":["CWE-614"]}},{"id":"AURORA.LOG","shortDescription":{"text":"日志中的敏感字段"},"properties":{"tags":["CWE-532"]}},{"id":"AURORA.ERROR","shortDescription":{"text":"异常响应的信息边界"},"properties":{"tags":["CWE-209"]}},{"id":"AURORA.HTTPONLY","shortDescription":{"text":"限制脚本读取会话 Cookie"},"properties":{"tags":["CWE-1004"]}},{"id":"AURORA.CACHE","shortDescription":{"text":"敏感响应的缓存策略"},"properties":{"tags":["CWE-525"]}},{"id":"AURORA.MIME","shortDescription":{"text":"明确响应的媒体类型"},"properties":{"tags":["CWE-693"]}},{"id":"AURORA.SAMESITE","shortDescription":{"text":"明确跨站 Cookie 策略"},"properties":{"tags":["CWE-1275"]}},{"id":"AURORA.REFERRER","shortDescription":{"text":"控制来源信息范围"},"properties":{"tags":["CWE-200"]}}]}},"results":[{"ruleId":"AURORA.SECURE","level":"error","message":{"text":"当前配置将 secure 设为 false，线上实测返回的会话 Cookie 缺少 Secure 标记。"},"properties":{"displayTitle":"会话 Cookie 缺少 Secure 属性"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"config/session.json"},"region":{"startLine":4,"snippet":{"text":"{\n  \"name\": \"sid\",\n  \"httpOnly\": true,\n  \"secure\": false,\n  \"sameSite\": \"Lax\",\n  \"path\": \"/\"\n}"}}}}]},{"ruleId":"AURORA.LOG","level":"error","message":{"text":"实际日志包含未脱敏的访问令牌，当前日志配置关闭了掩码。"},"properties":{"displayTitle":"访问令牌写入应用日志"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"config/logger.json"},"region":{"startLine":4,"snippet":{"text":"{\n  \"level\": \"info\",\n  \"requestId\": true,\n  \"maskToken\": false,\n  \"keepDays\": 7\n}"}}}}]},{"ruleId":"AURORA.ERROR","level":"error","message":{"text":"生产实例在错误响应中仍然返回原始异常详情。"},"properties":{"displayTitle":"错误响应暴露内部堆栈"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"api/errors.json"},"region":{"startLine":3,"snippet":{"text":"{\n  \"status\": 500,\n  \"includeTrace\": true,\n  \"requestId\": true\n}"}}}}]},{"ruleId":"AURORA.LOG","level":"error","message":{"text":"日志策略取决于部署环境，未提供可验证的输出样本。"},"properties":{"displayTitle":"审计日志可能包含会话标识"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"services/audit.py"},"region":{"startLine":27}}}]},{"ruleId":"AURORA.HTTPONLY","level":"warning","message":{"text":"线上会话保护开关处于关闭状态，实测 Cookie 未启用 HttpOnly。"},"properties":{"displayTitle":"会话 Cookie 未启用 HttpOnly"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"portal/cookie.json"},"region":{"startLine":4,"snippet":{"text":"{\n  \"name\": \"portal\",\n  \"secure\": true,\n  \"httpOnly\": false,\n  \"path\": \"/\"\n}"}}}}]},{"ruleId":"AURORA.CACHE","level":"warning","message":{"text":"个人信息页面实测允许缓存，生产环境仍在返回公开缓存策略。"},"properties":{"displayTitle":"个人资料响应允许缓存"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"account/profile.json"},"region":{"startLine":3,"snippet":{"text":"{\n  \"scope\": \"profile\",\n  \"cacheControl\": \"public\",\n  \"contentType\": \"application/json\"\n}"}}}}]},{"ruleId":"AURORA.SAMESITE","level":"warning","message":{"text":"登录流程使用外部配置，实际生效的策略未知，需人工核实。"},"properties":{"displayTitle":"跨站 Cookie 策略不明确"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"gateway/auth.py"},"region":{"startLine":42}}}]},{"ruleId":"AURORA.SECURE","level":"warning","message":{"text":"已确认是测试数据，相关夹具不参与部署。"},"properties":{"displayTitle":"测试会话缺少安全属性"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"tests/session_test.py"},"region":{"startLine":47}}}]},{"ruleId":"AURORA.ERROR","level":"warning","message":{"text":"该文件仅为说明文档中的示例，未打包上线。"},"properties":{"displayTitle":"调试信息可能对外可见"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"dev/exception.py"},"region":{"startLine":52}}}]},{"ruleId":"AURORA.MIME","level":"note","message":{"text":"实际返回中缺少媒体类型保护，当前配置未设置 nosniff。"},"properties":{"displayTitle":"未限制响应类型嗅探"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"config/content.json"},"region":{"startLine":3,"snippet":{"text":"{\n  \"contentType\": \"text/plain\",\n  \"typeOptions\": \"off\",\n  \"encoding\": \"utf-8\"\n}"}}}}]},{"ruleId":"AURORA.REFERRER","level":"note","message":{"text":"未提供网关运行记录，无法判断最终响应。"},"properties":{"displayTitle":"来源信息策略待确认"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"gateway/policy.py"},"region":{"startLine":62}}}]},{"ruleId":"AURORA.MIME","level":"note","message":{"text":"实测网关已统一添加保护，实际响应已正确设置。"},"properties":{"displayTitle":"静态资源未声明类型保护"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"static/headers.py"},"region":{"startLine":67}}}]}]}]},"patches":{"0":{"original":{"name":"sid","httpOnly":true,"secure":false,"sameSite":"Lax","path":"/"},"key":"secure","value":true,"note":"只在 HTTPS 入口启用此策略。保留会话名、HttpOnly 和原有跨站策略。","rule":"SECURE"},"1":{"original":{"level":"info","requestId":true,"maskToken":false,"keepDays":7},"key":"maskToken","value":true,"note":"记录请求编号，写入前遮盖令牌，保留日志级别和留存天数。","rule":"LOG"},"2":{"original":{"status":500,"includeTrace":true,"requestId":true},"key":"includeTrace","value":false,"note":"仅在响应中保留追踪编号和通用错误，维持原有状态码。","rule":"ERROR"},"4":{"original":{"name":"portal","secure":true,"httpOnly":false,"path":"/"},"key":"httpOnly","value":true,"note":"此样例的会话只供服务端使用，前端脚本无需读取。","rule":"HTTPONLY"},"5":{"original":{"scope":"profile","cacheControl":"public","contentType":"application/json"},"key":"cacheControl","value":"no-store","note":"只修改个人资料页面的策略，保留业务响应类型。","rule":"CACHE"},"9":{"original":{"contentType":"text/plain","typeOptions":"off","encoding":"utf-8"},"key":"typeOptions","value":"nosniff","note":"为文本响应添加类型保护，同时保留原始编码和媒体类型。","rule":"MIME"}},"model":{"idf":{"产环":3.904165,"产环境":3.904165,"保护":3.093235,"保护属":4.597312,"响应":3.211018,"响应缺":4.191847,"境的":4.597312,"境的实":4.597312,"实测":3.211018,"实测响":4.597312,"少必":4.191847,"少必要":4.597312,"属性":3.681022,"应缺":4.191847,"应缺少":4.191847,"必要":4.597312,"必要保":4.597312,"护属":4.597312,"护属性":4.597312,"测响":4.597312,"测响应":4.597312,"环境":3.681022,"环境的":4.597312,"生产":3.344549,"生产环":3.904165,"的实":4.597312,"的实测":4.597312,"缺少":3.344549,"缺少必":4.191847,"要保":4.597312,"要保护":4.597312,"上会":4.597312,"上会话":4.597312,"会话":4.191847,"会话未":4.597312,"全属":4.191847,"全属性":4.191847,"启用":3.681022,"启用规":4.597312,"安全":3.681022,"安全属":4.191847,"定的":4.597312,"定的安":4.597312,"未启":4.597312,"未启用":4.597312,"用规":4.597312,"用规定":4.597312,"的安":4.597312,"的安全":4.597312,"线上":2.987874,"线上会":4.597312,"规定":4.597312,"规定的":4.597312,"话未":4.597312,"话未启":4.597312,"中未":4.597312,"中未设":4.597312,"全响":4.597312,"全响应":4.597312,"响应头":4.597312,"回中":4.597312,"回中未":4.597312,"安全响":4.597312,"实际":3.211018,"实际返":4.191847,"应头":4.597312,"未设":4.191847,"未设置":4.191847,"置安":4.191847,"置安全":4.191847,"设置":3.681022,"设置安":4.191847,"返回":3.904165,"返回中":4.597312,"际返":4.191847,"际返回":4.191847,"包含":4.191847,"包含未":4.597312,"含未":4.597312,"含未脱":4.597312,"字段":3.904165,"实际日":4.597312,"志包":4.597312,"志包含":4.597312,"感字":4.191847,"感字段":4.191847,"敏感":3.4987,"敏感字":4.191847,"敏的":4.597312,"敏的敏":4.597312,"日志":3.4987,"日志包":4.597312,"未脱":4.597312,"未脱敏":4.597312,"的敏":4.597312,"的敏感":4.597312,"脱敏":3.904165,"脱敏的":4.597312,"际日":4.597312,"际日志":4.597312,"了保":4.597312,"了保护":4.597312,"保护开":4.191847,"关闭":4.191847,"关闭了":4.597312,"前配":4.597312,"前配置":4.597312,"开关":4.191847,"当前":3.344549,"当前配":4.597312,"护开":4.191847,"护开关":4.191847,"明确":4.597312,"明确关":4.597312,"确关":4.597312,"确关闭":4.597312,"置明":4.597312,"置明确":4.597312,"配置":2.987874,"配置明":4.597312,"闭了":4.597312,"闭了保":4.597312,"仍在":4.597312,"仍在输":4.597312,"出原":4.597312,"出原始":4.597312,"原始":4.191847,"原始字":4.597312,"在输":4.191847,"在输出":4.191847,"境仍":4.597312,"境仍在":4.597312,"始字":4.597312,"始字段":4.597312,"环境仍":4.597312,"输出":4.191847,"输出原":4.597312,"上实":4.191847,"上实测":4.191847,"仍然":4.191847,"仍然暴":4.597312,"内部":4.597312,"内部调":4.597312,"实测仍":4.597312,"暴露":4.597312,"暴露内":4.597312,"测仍":3.904165,"测仍然":4.191847,"然暴":4.597312,"然暴露":4.597312,"线上实":4.191847,"试详":4.597312,"试详情":4.597312,"详情":4.191847,"调试":4.597312,"调试详":4.597312,"部调":4.597312,"部调试":4.597312,"露内":4.597312,"露内部":4.597312,"上日":4.597312,"上日志":4.597312,"了完":4.597312,"了完整":4.597312,"保留":4.597312,"保留了":4.597312,"凭据":4.191847,"到线":4.597312,"到线上":4.597312,"完整":4.191847,"完整凭":4.597312,"志保":4.597312,"志保留":4.597312,"整凭":4.597312,"整凭据":4.597312,"日志保":4.597312,"查到":4.597312,"查到线":4.597312,"检查":4.191847,"检查到":4.597312,"留了":4.597312,"留了完":4.597312,"线上日":4.597312,"中缺":4.597312,"中缺少":4.597312,"会话安":4.597312,"全标":4.597312,"全标记":4.597312,"响应中":4.597312,"安全标":4.597312,"实响":4.191847,"实响应":4.191847,"少会":4.597312,"少会话":4.597312,"应中":4.597312,"应中缺":4.597312,"标记":4.597312,"真实":3.681022,"真实响":4.191847,"缺少会":4.597312,"话安":4.597312,"话安全":4.597312,"允许":4.597312,"允许缓":4.597312,"实测敏":4.597312,"感页":4.597312,"感页面":4.597312,"敏感页":4.597312,"测敏":4.597312,"测敏感":4.597312,"缓存":4.597312,"许缓":4.597312,"许缓存":4.597312,"面允":4.597312,"面允许":4.597312,"页面":4.597312,"页面允":4.597312,"务实":4.597312,"务实际":4.597312,"原始错":4.597312,"回原":4.597312,"回原始":4.597312,"始错":4.597312,"始错误":4.597312,"服务":4.597312,"服务实":4.597312,"误详":4.597312,"误详情":4.597312,"返回原":4.597312,"错误":4.597312,"错误详":4.597312,"中看":4.597312,"中看到":4.597312,"仍能":4.597312,"仍能在":4.597312,"内容":4.191847,"到明":4.597312,"到明文":4.597312,"在日":4.597312,"在日志":4.597312,"复测":4.191847,"复测仍":4.191847,"志中":4.597312,"志中看":4.597312,"文内":4.597312,"文内容":4.597312,"日志中":4.597312,"明文":3.904165,"明文内":4.597312,"测仍能":4.597312,"看到":4.597312,"看到明":4.597312,"能在":4.597312,"能在日":4.597312,"信息":3.904165,"信息过":4.597312,"启敏":4.597312,"启敏感":4.597312,"已生":4.191847,"已生效":4.191847,"开启":4.597312,"开启敏":4.597312,"息过":4.597312,"息过滤":4.597312,"感信":4.191847,"感信息":4.191847,"效的":4.597312,"效的配":4.597312,"敏感信":4.191847,"未开":4.597312,"未开启":4.597312,"生效":3.904165,"生效的":4.597312,"的配":4.597312,"的配置":4.597312,"置未":4.597312,"置未开":4.597312,"过滤":4.597312,"配置未":4.597312,"产实":4.597312,"产实例":4.597312,"例未":4.597312,"例未设":4.597312,"实例":4.597312,"实例未":4.597312,"实生":4.597312,"实生产":4.597312,"已核":4.597312,"已核实":4.597312,"核实":3.904165,"核实生":4.597312,"生产实":4.597312,"置限":4.597312,"置限制":4.597312,"设置限":4.597312,"限制":4.597312,"于关":4.597312,"于关闭":4.597312,"关处":4.597312,"关处于":4.597312,"关闭状":4.597312,"处于":4.597312,"处于关":4.597312,"实测保":4.191847,"开关处":4.597312,"测保":4.191847,"测保护":4.191847,"状态":3.904165,"闭状":4.597312,"闭状态":4.597312,"产日":4.597312,"产日志":4.597312,"在明":4.597312,"在明文":4.597312,"存在":4.597312,"存在明":4.597312,"志存":4.597312,"志存在":4.597312,"文记":4.597312,"文记录":4.597312,"日志存":4.597312,"明文记":4.597312,"生产日":4.597312,"记录":4.191847,"前响":4.597312,"前响应":4.597312,"少必需":4.597312,"当前响":4.597312,"必需":4.597312,"必需属":4.597312,"需属":4.597312,"需属性":4.597312,"上复":4.597312,"上复测":4.597312,"仍然返":4.597312,"回敏":4.597312,"回敏感":4.597312,"然返":4.597312,"然返回":4.597312,"线上复":4.597312,"返回敏":4.597312,"confirmed":4.191847,"flag":4.597312,"in":3.211018,"live":3.904165,"missing":3.904165,"required":4.597312,"response":4.191847,"contain":4.597312,"data":3.904165,"logs":4.191847,"production":3.904165,"raw":4.597312,"sensitive":4.597312,"actual":3.904165,"debug":4.597312,"details":4.597312,"exposes":4.597312,"disabled":4.597312,"protection":4.191847,"settings":4.191847,"verified":4.191847,"observed":4.597312,"output":4.597312,"field":4.597312,"unmasked":4.597312,"为文":4.597312,"为文档":4.597312,"产配":4.597312,"产配置":4.597312,"仅为":4.191847,"仅为文":4.597312,"启用保":4.191847,"已启":3.904165,"已启用":3.904165,"文档":4.191847,"文档示":4.597312,"档示":4.597312,"档示例":4.597312,"生产配":4.597312,"用保":4.191847,"用保护":4.191847,"示例":4.191847,"置已":4.191847,"置已启":4.597312,"配置已":4.191847,"不参":4.191847,"不参与":4.191847,"与部":4.191847,"与部署":4.191847,"具不":4.597312,"具不参":4.597312,"参与":3.681022,"参与部":4.191847,"夹具":4.597312,"夹具不":4.597312,"测试":3.4987,"测试夹":4.597312,"试夹":4.597312,"试夹具":4.597312,"部署":3.4987,"上已":4.191847,"上已启":4.597312,"告警":4.597312,"告警来":4.597312,"快照":4.191847,"旧版":4.597312,"旧版快":4.597312,"来自":4.597312,"来自旧":4.597312,"版快":4.597312,"版快照":4.597312,"线上已":4.191847,"自旧":4.597312,"自旧版":4.597312,"警来":4.597312,"警来自":4.597312,"下线":4.597312,"修正":4.597312,"前版":4.191847,"前版本":4.191847,"历史":4.597312,"历史版":4.597312,"史版":4.597312,"史版本":4.597312,"已修":4.597312,"已修正":4.597312,"已经":4.597312,"已经下":4.597312,"当前版":4.191847,"本已":4.597312,"本已修":4.597312,"本已经":4.597312,"版本":4.191847,"版本已":4.597312,"经下":4.597312,"经下线":4.597312,"上线":4.597312,"例文":4.597312,"例文件":4.597312,"包上":4.597312,"包上线":4.597312,"向示":4.597312,"向示例":4.597312,"打包":4.597312,"打包上":4.597312,"扫描":4.597312,"扫描结":4.597312,"指向":4.597312,"指向示":4.597312,"描结":4.597312,"描结果":4.597312,"文件":4.191847,"未打":4.597312,"未打包":4.597312,"果指":4.597312,"果指向":4.597312,"示例文":4.597312,"结果":4.191847,"结果指":4.597312,"实测已":4.597312,"已正":4.191847,"已正确":4.191847,"正确":4.191847,"正确设":4.597312,"测已":4.597312,"测已正":4.597312,"确设":4.597312,"确设置":4.597312,"一添":4.597312,"一添加":4.597312,"关统":4.597312,"关统一":4.597312,"加保":4.597312,"加保护":4.597312,"响应已":4.597312,"已由":4.597312,"已由网":4.597312,"应已":4.597312,"应已由":4.597312,"添加":4.597312,"添加保":4.597312,"由网":4.597312,"由网关":4.597312,"统一":4.191847,"统一添":4.597312,"网关":3.681022,"网关统":4.597312,"出前":4.597312,"出前完":4.597312,"前完":4.597312,"前完成":4.597312,"字段在":4.597312,"完成":4.597312,"完成脱":4.597312,"已确":3.904165,"已确认":3.904165,"成脱":4.597312,"成脱敏":4.597312,"段在":4.597312,"段在输":4.597312,"确认":3.211018,"确认敏":4.597312,"认敏":4.597312,"认敏感":4.597312,"输出前":4.597312,"上无":4.597312,"上无此":4.597312,"于测":4.597312,"于测试":4.597312,"属于":4.191847,"属于测":4.597312,"已验":4.597312,"已验证":4.597312,"数据":3.681022,"无此":4.597312,"无此问":4.597312,"此问":4.597312,"此问题":4.597312,"测试数":4.191847,"线上无":4.597312,"证线":4.597312,"证线上":4.597312,"试数":4.191847,"试数据":4.191847,"问题":4.597312,"验证":4.597312,"验证线":4.597312,"不进":4.597312,"不进入":4.597312,"仅包":4.597312,"仅包含":4.597312,"入生":4.597312,"入生产":4.597312,"包含模":4.597312,"含模":4.597312,"含模拟":4.597312,"拟数":4.597312,"拟数据":4.597312,"模拟":4.597312,"模拟数":4.597312,"进入":4.597312,"进入生":4.597312,"于单":4.597312,"于单元":4.597312,"元测":4.597312,"元测试":4.597312,"单元":4.597312,"单元测":4.597312,"属于单":4.597312,"未部":4.597312,"未部署":4.597312,"本属":4.597312,"本属于":4.597312,"样本":4.191847,"样本属":4.597312,"该样":4.597312,"该样本":4.597312,"前策":4.597312,"前策略":4.597312,"失效":4.597312,"已失":4.597312,"已失效":4.597312,"当前策":4.597312,"略已":4.597312,"略已生":4.597312,"策略":4.191847,"策略已":4.597312,"置已失":4.597312,"该配":4.597312,"该配置":4.597312,"位符":4.191847,"使用":3.904165,"使用占":4.191847,"占位":4.191847,"占位符":4.191847,"实凭":4.597312,"实凭据":4.597312,"无真":4.597312,"无真实":4.597312,"用占":4.191847,"用占位":4.191847,"真实凭":4.597312,"确认使":4.597312,"认使":4.597312,"认使用":4.597312,"与构":4.191847,"与构建":4.191847,"为说":4.597312,"为说明":4.597312,"仅为说":4.597312,"参与构":4.191847,"明文档":4.597312,"未参":4.597312,"未参与":4.597312,"构建":4.191847,"说明":4.597312,"说明文":4.597312,"上已正":4.597312,"中废":4.597312,"中废弃":4.597312,"命中":4.597312,"命中废":4.597312,"废弃":4.597312,"废弃模":4.597312,"弃模":4.597312,"弃模板":4.597312,"模板":4.191847,"正确配":4.597312,"确配":4.597312,"确配置":4.597312,"与当":4.597312,"与当前":4.597312,"快照与":4.597312,"无关":4.597312,"旧快":4.597312,"旧快照":4.597312,"本无":4.597312,"本无关":4.597312,"照与":4.597312,"照与当":4.597312,"版本无":4.597312,"确认旧":4.597312,"认旧":4.597312,"认旧快":4.597312,"一设":4.597312,"一设置":4.597312,"保护有":4.597312,"关已":4.597312,"关已统":4.597312,"已统":4.597312,"已统一":4.597312,"护有":4.597312,"护有效":4.597312,"有效":4.191847,"统一设":4.597312,"网关已":4.597312,"据使":4.597312,"据使用":4.597312,"数据使":4.597312,"a":4.597312,"deployment":4.191847,"excluded":4.597312,"fixture":4.597312,"from":4.597312,"only":3.904165,"test":4.191847,"already":3.904165,"current":4.597312,"fixed":4.597312,"obsolete":4.597312,"snapshot":4.597312,"version":4.597312,"documentation":4.597312,"fake":4.597312,"sample":4.191847,"before":4.597312,"logging":4.597312,"masked":4.597312,"value":4.191847,"correct":4.597312,"gateway":4.597312,"header":4.597312,"sets":4.597312,"and":4.597312,"deployed":4.597312,"never":4.597312,"上证":4.597312,"上证据":4.597312,"判断":3.904165,"判断实":4.597312,"实际状":4.191847,"少线":4.597312,"少线上":4.597312,"断实":4.597312,"断实际":4.597312,"无法":3.211018,"无法判":3.904165,"法判":3.904165,"法判断":3.904165,"线上证":4.597312,"缺少线":4.597312,"证据":4.191847,"际状":4.191847,"际状态":4.191847,"充配":4.597312,"充配置":4.597312,"前环":4.597312,"前环境":4.597312,"境未":4.597312,"境未知":4.597312,"当前环":4.597312,"未知":3.904165,"环境未":4.597312,"补充":4.191847,"补充配":4.597312,"要补":4.597312,"要补充":4.597312,"需要":3.904165,"需要补":4.597312,"仅凭":4.597312,"仅凭模":4.597312,"凭模":4.597312,"凭模板":4.597312,"否生":4.597312,"否生效":4.597312,"无法确":3.904165,"是否":3.681022,"是否生":4.597312,"最终":4.191847,"最终是":4.597312,"板无":4.597312,"板无法":4.597312,"模板无":4.597312,"法确":3.904165,"法确认":4.191847,"确认最":4.597312,"终是":4.597312,"终是否":4.597312,"认最":4.597312,"认最终":4.597312,"上下":4.191847,"上下文":4.191847,"下文":4.191847,"人工":4.597312,"人工核":4.597312,"实际响":4.597312,"对实":4.597312,"对实际":4.597312,"少上":4.597312,"少上下":4.597312,"工核":4.597312,"工核对":4.597312,"核对":4.597312,"核对实":4.597312,"缺少上":4.597312,"际响":4.597312,"际响应":4.597312,"需人":4.597312,"需人工":4.597312,"不能":4.597312,"不能确":4.597312,"供运":4.597312,"供运行":4.597312,"尚不":4.597312,"尚不能":4.597312,"提供":4.191847,"提供运":4.597312,"未提":4.191847,"未提供":4.191847,"能确":4.597312,"能确认":4.597312,"行记":4.597312,"行记录":4.597312,"运行":4.191847,"运行记":4.597312,"一步":4.597312,"一步复":4.597312,"不足":4.597312,"复核":4.597312,"据不":4.597312,"据不足":4.597312,"步复":4.597312,"步复核":4.597312,"要进":4.597312,"要进一":4.597312,"证据不":4.597312,"进一":4.597312,"进一步":4.597312,"需要进":4.597312,"于外":4.597312,"于外部":4.597312,"值未":4.597312,"值未知":4.597312,"决于":4.597312,"决于外":4.597312,"取决":4.597312,"取决于":4.597312,"外部":4.597312,"外部配":4.597312,"实际值":4.597312,"部配":4.597312,"部配置":4.597312,"际值":4.597312,"际值未":4.597312,"件是":4.597312,"件是否":4.597312,"判断测":4.597312,"否参":4.597312,"否参与":4.597312,"文件是":4.597312,"断测":4.597312,"断测试":4.597312,"是否参":4.597312,"测试文":4.597312,"试文":4.597312,"试文件":4.597312,"关的":4.597312,"关的有":4.597312,"到网":4.597312,"到网关":4.597312,"取到":4.597312,"取到网":4.597312,"效配":4.597312,"效配置":4.597312,"有效配":4.597312,"未获":4.597312,"未获取":4.597312,"的有":4.597312,"的有效":4.597312,"网关的":4.597312,"获取":4.597312,"获取到":4.597312,"和真":4.597312,"和真实":4.597312,"围和":4.597312,"围和真":4.597312,"实数":4.597312,"实数据":4.597312,"实部":4.597312,"实部署":4.597312,"据来":4.597312,"据来源":4.597312,"数据来":4.597312,"来源":4.597312,"核实部":4.597312,"真实数":4.597312,"署范":4.597312,"署范围":4.597312,"范围":4.597312,"范围和":4.597312,"要核":4.597312,"要核实":4.597312,"部署范":4.597312,"需要核":4.597312,"份配":4.597312,"份配置":4.597312,"使用哪":4.597312,"哪份":4.597312,"哪份配":4.597312,"时使":4.597312,"时使用":4.597312,"用哪":4.597312,"用哪份":4.597312,"确认运":4.597312,"行时":4.597312,"行时使":4.597312,"认运":4.597312,"认运行":4.597312,"运行时":4.597312,"需确":4.597312,"需确认":4.597312,"供完":4.597312,"供完整":4.597312,"完整样":4.597312,"排除":4.597312,"排除风":4.597312,"提供完":4.597312,"整样":4.597312,"整样本":4.597312,"无法排":4.597312,"法排":4.597312,"法排除":4.597312,"除风":4.597312,"除风险":4.597312,"风险":4.597312,"否已":4.191847,"否已脱":4.597312,"已脱":4.597312,"已脱敏":4.597312,"志是":4.597312,"志是否":4.597312,"日志是":4.597312,"是否已":4.191847,"确认日":4.597312,"认日":4.597312,"认日志":4.597312,"少部":4.597312,"少部署":4.597312,"待核":4.597312,"待核实":4.597312,"缺少部":4.597312,"署信":4.597312,"署信息":4.597312,"部署信":4.597312,"响应的":4.597312,"定响":4.597312,"定响应":4.597312,"应的":4.597312,"应的最":4.597312,"最终内":4.597312,"法确定":4.597312,"的最":4.597312,"的最终":4.597312,"确定":4.597312,"确定响":4.597312,"终内":4.597312,"终内容":4.597312,"充上":4.597312,"充上下":4.597312,"实测结":4.597312,"无实":4.597312,"无实测":4.597312,"暂无":4.597312,"暂无实":4.597312,"测结":4.597312,"测结果":4.597312,"补充上":4.597312,"需补":4.597312,"需补充":4.597312,"保护是":4.597312,"判断保":4.597312,"否已启":4.597312,"护是":4.597312,"护是否":4.597312,"断保":4.597312,"断保护":4.597312,"关策":4.597312,"关策略":4.597312,"态未":4.597312,"态未知":4.597312,"查网":4.597312,"查网关":4.597312,"检查网":4.597312,"状态未":4.597312,"网关策":4.597312,"需检":4.597312,"需检查":4.597312,"context":4.191847,"insufficient":4.597312,"manual":4.191847,"needs":4.597312,"review":4.597312,"behavior":4.597312,"to":4.597312,"unable":4.597312,"unknown":4.597312,"verify":4.597312,"configuration":4.597312,"evidence":4.597312,"need":4.597312,"runtime":4.597312,"available":4.597312,"for":4.597312,"no":4.597312,"verification":4.597312,"cannot":4.597312,"confirm":4.597312,"without":4.597312,"check":4.597312,"effective":4.597312,"of":4.597312,"requires":4.597312},"labels":["fix","review","noise"],"count":72,"epochs":22,"weights":[{"产环":0.51097,"产环境":0.51097,"保护":0.039769,"保护属":0.401354,"响应":0.815559,"响应缺":0.889626,"境的":0.401354,"境的实":0.401354,"实测":0.536121,"实测响":0.401354,"少必":0.889626,"少必要":0.401354,"属性":0.812788,"应缺":0.889626,"应缺少":0.889626,"必要":0.401354,"必要保":0.401354,"护属":0.401354,"护属性":0.401354,"测响":0.401354,"测响应":0.401354,"环境":0.243263,"环境的":0.401354,"生产":1.107545,"生产环":0.51097,"的实":0.401354,"的实测":0.401354,"缺少":0.415605,"缺少必":0.889626,"要保":0.401354,"要保护":0.401354,"上会":0.553714,"上会话":0.553714,"会话":1.027491,"会话未":0.553714,"全属":0.035954,"全属性":0.035954,"启用":-0.108161,"启用规":0.553714,"安全":0.901912,"安全属":0.035954,"定的":0.553714,"定的安":0.553714,"未启":0.553714,"未启用":0.553714,"用规":0.553714,"用规定":0.553714,"的安":0.553714,"的安全":0.553714,"线上":0.905914,"线上会":0.553714,"规定":0.553714,"规定的":0.553714,"话未":0.553714,"话未启":0.553714,"中未":0.513823,"中未设":0.513823,"全响":0.513823,"全响应":0.513823,"响应头":0.513823,"回中":0.513823,"回中未":0.513823,"安全响":0.513823,"实际":0.312647,"实际返":0.909294,"应头":0.513823,"未设":0.976884,"未设置":0.976884,"置安":-0.000418,"置安全":-0.000418,"设置":0.162942,"设置安":-0.000418,"返回":1.185281,"返回中":0.513823,"际返":0.909294,"际返回":0.909294,"包含":0.129783,"包含未":0.548968,"含未":0.548968,"含未脱":0.548968,"字段":0.677223,"实际日":0.548968,"志包":0.548968,"志包含":0.548968,"感字":0.173691,"感字段":0.173691,"敏感":1.306115,"敏感字":0.173691,"敏的":0.548968,"敏的敏":0.548968,"日志":1.4404,"日志包":0.548968,"未脱":0.548968,"未脱敏":0.548968,"的敏":0.548968,"的敏感":0.548968,"脱敏":-0.045757,"脱敏的":0.548968,"际日":0.548968,"际日志":0.548968,"了保":0.541673,"了保护":0.541673,"保护开":0.925048,"关闭":0.925048,"关闭了":0.541673,"前配":0.541673,"前配置":0.541673,"开关":0.925048,"当前":0.045674,"当前配":0.541673,"护开":0.925048,"护开关":0.925048,"明确":0.541673,"明确关":0.541673,"确关":0.541673,"确关闭":0.541673,"置明":0.541673,"置明确":0.541673,"配置":-0.577194,"配置明":0.541673,"闭了":0.541673,"闭了保":0.541673,"仍在":0.606966,"仍在输":0.606966,"出原":0.606966,"出原始":0.606966,"原始":0.994221,"原始字":0.606966,"在输":0.226573,"在输出":0.226573,"境仍":0.606966,"境仍在":0.606966,"始字":0.606966,"始字段":0.606966,"环境仍":0.606966,"输出":0.226573,"输出原":0.606966,"上实":0.832973,"上实测":0.832973,"仍然":0.765151,"仍然暴":0.440692,"内部":0.440692,"内部调":0.440692,"实测仍":0.440692,"暴露":0.440692,"暴露内":0.440692,"测仍":1.112722,"测仍然":0.765151,"然暴":0.440692,"然暴露":0.440692,"线上实":0.832973,"试详":0.440692,"试详情":0.440692,"详情":0.842612,"调试":0.440692,"调试详":0.440692,"部调":0.440692,"部调试":0.440692,"露内":0.440692,"露内部":0.440692,"上日":0.517468,"上日志":0.517468,"了完":0.517468,"了完整":0.517468,"保留":0.517468,"保留了":0.517468,"凭据":0.249683,"到线":0.517468,"到线上":0.517468,"完整":0.23931,"完整凭":0.517468,"志保":0.517468,"志保留":0.517468,"整凭":0.517468,"整凭据":0.517468,"日志保":0.517468,"查到":0.517468,"查到线":0.517468,"检查":0.22957,"检查到":0.517468,"留了":0.517468,"留了完":0.517468,"线上日":0.517468,"中缺":0.573163,"中缺少":0.573163,"会话安":0.573163,"全标":0.573163,"全标记":0.573163,"响应中":0.573163,"安全标":0.573163,"实响":0.235959,"实响应":0.235959,"少会":0.573163,"少会话":0.573163,"应中":0.573163,"应中缺":0.573163,"标记":0.573163,"真实":-0.170633,"真实响":0.235959,"缺少会":0.573163,"话安":0.573163,"话安全":0.573163,"允许":0.611933,"允许缓":0.611933,"实测敏":0.611933,"感页":0.611933,"感页面":0.611933,"敏感页":0.611933,"测敏":0.611933,"测敏感":0.611933,"缓存":0.611933,"许缓":0.611933,"许缓存":0.611933,"面允":0.611933,"面允许":0.611933,"页面":0.611933,"页面允":0.611933,"务实":0.483423,"务实际":0.483423,"原始错":0.483423,"回原":0.483423,"回原始":0.483423,"始错":0.483423,"始错误":0.483423,"服务":0.483423,"服务实":0.483423,"误详":0.483423,"误详情":0.483423,"返回原":0.483423,"错误":0.483423,"错误详":0.483423,"中看":0.471113,"中看到":0.471113,"仍能":0.471113,"仍能在":0.471113,"内容":0.172187,"到明":0.471113,"到明文":0.471113,"在日":0.471113,"在日志":0.471113,"复测":0.792889,"复测仍":0.792889,"志中":0.471113,"志中看":0.471113,"文内":0.471113,"文内容":0.471113,"日志中":0.471113,"明文":0.631704,"明文内":0.471113,"测仍能":0.471113,"看到":0.471113,"看到明":0.471113,"能在":0.471113,"能在日":0.471113,"信息":0.399797,"信息过":0.515347,"启敏":0.515347,"启敏感":0.515347,"已生":0.172971,"已生效":0.172971,"开启":0.515347,"开启敏":0.515347,"息过":0.515347,"息过滤":0.515347,"感信":0.833222,"感信息":0.833222,"效的":0.515347,"效的配":0.515347,"敏感信":0.833222,"未开":0.515347,"未开启":0.515347,"生效":-0.002564,"生效的":0.515347,"的配":0.515347,"的配置":0.515347,"置未":0.515347,"置未开":0.515347,"过滤":0.515347,"配置未":0.515347,"产实":0.557552,"产实例":0.557552,"例未":0.557552,"例未设":0.557552,"实例":0.557552,"实例未":0.557552,"实生":0.557552,"实生产":0.557552,"已核":0.557552,"已核实":0.557552,"核实":-0.096595,"核实生":0.557552,"生产实":0.557552,"置限":0.557552,"置限制":0.557552,"设置限":0.557552,"限制":0.557552,"于关":0.472852,"于关闭":0.472852,"关处":0.472852,"关处于":0.472852,"关闭状":0.472852,"处于":0.472852,"处于关":0.472852,"实测保":0.108742,"开关处":0.472852,"测保":0.108742,"测保护":0.108742,"状态":-0.024637,"闭状":0.472852,"闭状态":0.472852,"产日":0.599517,"产日志":0.599517,"在明":0.599517,"在明文":0.599517,"存在":0.599517,"存在明":0.599517,"志存":0.599517,"志存在":0.599517,"文记":0.599517,"文记录":0.599517,"日志存":0.599517,"明文记":0.599517,"生产日":0.599517,"记录":0.296165,"前响":0.574323,"前响应":0.574323,"少必需":0.574323,"当前响":0.574323,"必需":0.574323,"必需属":0.574323,"需属":0.574323,"需属性":0.574323,"上复":0.39847,"上复测":0.39847,"仍然返":0.39847,"回敏":0.39847,"回敏感":0.39847,"然返":0.39847,"然返回":0.39847,"线上复":0.39847,"返回敏":0.39847,"confirmed":1.299978,"flag":0.794919,"in":1.946245,"live":1.089651,"missing":0.781597,"required":0.794919,"response":1.373811,"contain":1.037576,"data":-0.085122,"logs":1.521233,"production":2.021293,"raw":1.037576,"sensitive":1.037576,"actual":0.84577,"debug":0.711777,"details":0.711777,"exposes":0.711777,"disabled":1.066601,"protection":1.769444,"settings":0.450341,"verified":0.49135,"observed":0.873995,"output":0.873995,"field":0.630802,"unmasked":0.630802,"为文":-0.23636,"为文档":-0.23636,"产配":-0.23636,"产配置":-0.23636,"仅为":-0.513466,"仅为文":-0.23636,"启用保":-0.440569,"已启":-0.584948,"已启用":-0.584948,"文档":-0.513466,"文档示":-0.23636,"档示":-0.23636,"档示例":-0.23636,"生产配":-0.23636,"用保":-0.440569,"用保护":-0.440569,"示例":-0.449566,"置已":-0.512438,"置已启":-0.23636,"配置已":-0.512438,"不参":-0.366314,"不参与":-0.366314,"与部":-0.366314,"与部署":-0.366314,"具不":-0.272074,"具不参":-0.272074,"参与":-0.72309,"参与部":-0.366314,"夹具":-0.272074,"夹具不":-0.272074,"测试":-0.831642,"测试夹":-0.272074,"试夹":-0.272074,"试夹具":-0.272074,"部署":-1.021415,"上已":-0.461159,"上已启":-0.246824,"告警":-0.246824,"告警来":-0.246824,"快照":-0.41284,"旧版":-0.246824,"旧版快":-0.246824,"来自":-0.246824,"来自旧":-0.246824,"版快":-0.246824,"版快照":-0.246824,"线上已":-0.461159,"自旧":-0.246824,"自旧版":-0.246824,"警来":-0.246824,"警来自":-0.246824,"下线":-0.223751,"修正":-0.223751,"前版":-0.391801,"前版本":-0.391801,"历史":-0.223751,"历史版":-0.223751,"史版":-0.223751,"史版本":-0.223751,"已修":-0.223751,"已修正":-0.223751,"已经":-0.223751,"已经下":-0.223751,"当前版":-0.391801,"本已":-0.447502,"本已修":-0.223751,"本已经":-0.223751,"版本":-0.595818,"版本已":-0.447502,"经下":-0.223751,"经下线":-0.223751,"上线":-0.256692,"例文":-0.256692,"例文件":-0.256692,"包上":-0.256692,"包上线":-0.256692,"向示":-0.256692,"向示例":-0.256692,"打包":-0.256692,"打包上":-0.256692,"扫描":-0.256692,"扫描结":-0.256692,"指向":-0.256692,"指向示":-0.256692,"描结":-0.256692,"描结果":-0.256692,"文件":-0.393221,"未打":-0.256692,"未打包":-0.256692,"果指":-0.256692,"果指向":-0.256692,"示例文":-0.256692,"结果":-0.499731,"结果指":-0.256692,"实测已":-0.514282,"已正":-0.705029,"已正确":-0.705029,"正确":-0.705029,"正确设":-0.514282,"测已":-0.514282,"测已正":-0.514282,"确设":-0.514282,"确设置":-0.514282,"一添":-0.314381,"一添加":-0.314381,"关统":-0.314381,"关统一":-0.314381,"加保":-0.314381,"加保护":-0.314381,"响应已":-0.314381,"已由":-0.314381,"已由网":-0.314381,"应已":-0.314381,"应已由":-0.314381,"添加":-0.314381,"添加保":-0.314381,"由网":-0.314381,"由网关":-0.314381,"统一":-0.60906,"统一添":-0.314381,"网关":-0.968925,"网关统":-0.314381,"出前":-0.358477,"出前完":-0.358477,"前完":-0.358477,"前完成":-0.358477,"字段在":-0.358477,"完成":-0.358477,"完成脱":-0.358477,"已确":-0.686225,"已确认":-0.686225,"成脱":-0.358477,"成脱敏":-0.358477,"段在":-0.358477,"段在输":-0.358477,"确认":-1.237202,"确认敏":-0.358477,"认敏":-0.358477,"认敏感":-0.358477,"输出前":-0.358477,"上无":-0.247368,"上无此":-0.247368,"于测":-0.247368,"于测试":-0.247368,"属于":-0.470921,"属于测":-0.247368,"已验":-0.247368,"已验证":-0.247368,"数据":-0.81024,"无此":-0.247368,"无此问":-0.247368,"此问":-0.247368,"此问题":-0.247368,"测试数":-0.343786,"线上无":-0.247368,"证线":-0.247368,"证线上":-0.247368,"试数":-0.343786,"试数据":-0.343786,"问题":-0.247368,"验证":-0.247368,"验证线":-0.247368,"不进":-0.406632,"不进入":-0.406632,"仅包":-0.406632,"仅包含":-0.406632,"入生":-0.406632,"入生产":-0.406632,"包含模":-0.406632,"含模":-0.406632,"含模拟":-0.406632,"拟数":-0.406632,"拟数据":-0.406632,"模拟":-0.406632,"模拟数":-0.406632,"进入":-0.406632,"进入生":-0.406632,"于单":-0.269104,"于单元":-0.269104,"元测":-0.269104,"元测试":-0.269104,"单元":-0.269104,"单元测":-0.269104,"属于单":-0.269104,"未部":-0.269104,"未部署":-0.269104,"本属":-0.269104,"本属于":-0.269104,"样本":-0.477889,"样本属":-0.269104,"该样":-0.269104,"该样本":-0.269104,"前策":-0.325645,"前策略":-0.325645,"失效":-0.325645,"已失":-0.325645,"已失效":-0.325645,"当前策":-0.325645,"略已":-0.325645,"略已生":-0.325645,"策略":-0.539183,"策略已":-0.325645,"置已失":-0.325645,"该配":-0.325645,"该配置":-0.325645,"位符":-0.340381,"使用":-0.530588,"使用占":-0.340381,"占位":-0.340381,"占位符":-0.340381,"实凭":-0.243633,"实凭据":-0.243633,"无真":-0.243633,"无真实":-0.243633,"用占":-0.340381,"用占位":-0.340381,"真实凭":-0.243633,"确认使":-0.243633,"认使":-0.243633,"认使用":-0.243633,"与构":-0.457121,"与构建":-0.457121,"为说":-0.326773,"为说明":-0.326773,"仅为说":-0.326773,"参与构":-0.457121,"明文档":-0.326773,"未参":-0.326773,"未参与":-0.326773,"构建":-0.457121,"说明":-0.326773,"说明文":-0.326773,"上已正":-0.258942,"中废":-0.258942,"中废弃":-0.258942,"命中":-0.258942,"命中废":-0.258942,"废弃":-0.258942,"废弃模":-0.258942,"弃模":-0.258942,"弃模板":-0.258942,"模板":-0.411829,"正确配":-0.258942,"确配":-0.258942,"确配置":-0.258942,"与当":-0.205948,"与当前":-0.205948,"快照与":-0.205948,"无关":-0.205948,"旧快":-0.205948,"旧快照":-0.205948,"本无":-0.205948,"本无关":-0.205948,"照与":-0.205948,"照与当":-0.205948,"版本无":-0.205948,"确认旧":-0.205948,"认旧":-0.205948,"认旧快":-0.205948,"一设":-0.353592,"一设置":-0.353592,"保护有":-0.353592,"关已":-0.353592,"关已统":-0.353592,"已统":-0.353592,"已统一":-0.353592,"护有":-0.353592,"护有效":-0.353592,"有效":-0.574473,"统一设":-0.353592,"网关已":-0.353592,"据使":-0.129672,"据使用":-0.129672,"数据使":-0.129672,"a":-0.38581,"deployment":-0.822192,"excluded":-0.38581,"fixture":-0.38581,"from":-0.38581,"only":-1.293901,"test":-0.732313,"already":-1.424375,"current":-0.571122,"fixed":-0.571122,"obsolete":-0.571122,"snapshot":-0.571122,"version":-0.571122,"documentation":-0.720473,"fake":-0.720473,"sample":-1.148493,"before":-0.578413,"logging":-0.578413,"masked":-0.578413,"value":-1.06522,"correct":-0.527724,"gateway":-0.527724,"header":-0.527724,"sets":-0.527724,"and":-0.417337,"deployed":-0.417337,"never":-0.417337,"上证":-0.236172,"上证据":-0.236172,"判断":-0.523423,"判断实":-0.236172,"实际状":-0.457601,"少线":-0.236172,"少线上":-0.236172,"断实":-0.236172,"断实际":-0.236172,"无法":-1.111052,"无法判":-0.523423,"法判":-0.523423,"法判断":-0.523423,"线上证":-0.236172,"缺少线":-0.236172,"证据":-0.489496,"际状":-0.457601,"际状态":-0.457601,"充配":-0.29787,"充配置":-0.29787,"前环":-0.29787,"前环境":-0.29787,"境未":-0.29787,"境未知":-0.29787,"当前环":-0.29787,"未知":-0.731981,"环境未":-0.29787,"补充":-0.537278,"补充配":-0.29787,"要补":-0.29787,"要补充":-0.29787,"需要":-0.70214,"需要补":-0.29787,"仅凭":-0.192722,"仅凭模":-0.192722,"凭模":-0.192722,"凭模板":-0.192722,"否生":-0.192722,"否生效":-0.192722,"无法确":-0.610905,"是否":-0.654383,"是否生":-0.192722,"最终":-0.433101,"最终是":-0.192722,"板无":-0.192722,"板无法":-0.192722,"模板无":-0.192722,"法确":-0.610905,"法确认":-0.398544,"确认最":-0.192722,"终是":-0.192722,"终是否":-0.192722,"认最":-0.192722,"认最终":-0.192722,"上下":-0.537716,"上下文":-0.537716,"下文":-0.537716,"人工":-0.298351,"人工核":-0.298351,"实际响":-0.298351,"对实":-0.298351,"对实际":-0.298351,"少上":-0.298351,"少上下":-0.298351,"工核":-0.298351,"工核对":-0.298351,"核对":-0.298351,"核对实":-0.298351,"缺少上":-0.298351,"际响":-0.298351,"际响应":-0.298351,"需人":-0.298351,"需人工":-0.298351,"不能":-0.274704,"不能确":-0.274704,"供运":-0.274704,"供运行":-0.274704,"尚不":-0.274704,"尚不能":-0.274704,"提供":-0.482995,"提供运":-0.274704,"未提":-0.482995,"未提供":-0.482995,"能确":-0.274704,"能确认":-0.274704,"行记":-0.274704,"行记录":-0.274704,"运行":-0.47978,"运行记":-0.274704,"一步":-0.300671,"一步复":-0.300671,"不足":-0.300671,"复核":-0.300671,"据不":-0.300671,"据不足":-0.300671,"步复":-0.300671,"步复核":-0.300671,"要进":-0.300671,"要进一":-0.300671,"证据不":-0.300671,"进一":-0.300671,"进一步":-0.300671,"需要进":-0.300671,"于外":-0.298375,"于外部":-0.298375,"值未":-0.298375,"值未知":-0.298375,"决于":-0.298375,"决于外":-0.298375,"取决":-0.298375,"取决于":-0.298375,"外部":-0.298375,"外部配":-0.298375,"实际值":-0.298375,"部配":-0.298375,"部配置":-0.298375,"际值":-0.298375,"际值未":-0.298375,"件是":-0.174564,"件是否":-0.174564,"判断测":-0.174564,"否参":-0.174564,"否参与":-0.174564,"文件是":-0.174564,"断测":-0.174564,"断测试":-0.174564,"是否参":-0.174564,"测试文":-0.174564,"试文":-0.174564,"试文件":-0.174564,"关的":-0.276448,"关的有":-0.276448,"到网":-0.276448,"到网关":-0.276448,"取到":-0.276448,"取到网":-0.276448,"效配":-0.276448,"效配置":-0.276448,"有效配":-0.276448,"未获":-0.276448,"未获取":-0.276448,"的有":-0.276448,"的有效":-0.276448,"网关的":-0.276448,"获取":-0.276448,"获取到":-0.276448,"和真":-0.228256,"和真实":-0.228256,"围和":-0.228256,"围和真":-0.228256,"实数":-0.228256,"实数据":-0.228256,"实部":-0.228256,"实部署":-0.228256,"据来":-0.228256,"据来源":-0.228256,"数据来":-0.228256,"来源":-0.228256,"核实部":-0.228256,"真实数":-0.228256,"署范":-0.228256,"署范围":-0.228256,"范围":-0.228256,"范围和":-0.228256,"要核":-0.228256,"要核实":-0.228256,"部署范":-0.228256,"需要核":-0.228256,"份配":-0.251484,"份配置":-0.251484,"使用哪":-0.251484,"哪份":-0.251484,"哪份配":-0.251484,"时使":-0.251484,"时使用":-0.251484,"用哪":-0.251484,"用哪份":-0.251484,"确认运":-0.251484,"行时":-0.251484,"行时使":-0.251484,"认运":-0.251484,"认运行":-0.251484,"运行时":-0.251484,"需确":-0.251484,"需确认":-0.251484,"供完":-0.25501,"供完整":-0.25501,"完整样":-0.25501,"排除":-0.25501,"排除风":-0.25501,"提供完":-0.25501,"整样":-0.25501,"整样本":-0.25501,"无法排":-0.25501,"法排":-0.25501,"法排除":-0.25501,"除风":-0.25501,"除风险":-0.25501,"风险":-0.25501,"否已":-0.4103,"否已脱":-0.244372,"已脱":-0.244372,"已脱敏":-0.244372,"志是":-0.244372,"志是否":-0.244372,"日志是":-0.244372,"是否已":-0.4103,"确认日":-0.244372,"认日":-0.244372,"认日志":-0.244372,"少部":-0.443039,"少部署":-0.443039,"待核":-0.443039,"待核实":-0.443039,"缺少部":-0.443039,"署信":-0.443039,"署信息":-0.443039,"部署信":-0.443039,"响应的":-0.282272,"定响":-0.282272,"定响应":-0.282272,"应的":-0.282272,"应的最":-0.282272,"最终内":-0.282272,"法确定":-0.282272,"的最":-0.282272,"的最终":-0.282272,"确定":-0.282272,"确定响":-0.282272,"终内":-0.282272,"终内容":-0.282272,"充上":-0.291377,"充上下":-0.291377,"实测结":-0.291377,"无实":-0.291377,"无实测":-0.291377,"暂无":-0.291377,"暂无实":-0.291377,"测结":-0.291377,"测结果":-0.291377,"补充上":-0.291377,"需补":-0.291377,"需补充":-0.291377,"保护是":-0.205616,"判断保":-0.205616,"否已启":-0.205616,"护是":-0.205616,"护是否":-0.205616,"断保":-0.205616,"断保护":-0.205616,"关策":-0.265692,"关策略":-0.265692,"态未":-0.265692,"态未知":-0.265692,"查网":-0.265692,"查网关":-0.265692,"检查网":-0.265692,"状态未":-0.265692,"网关策":-0.265692,"需检":-0.265692,"需检查":-0.265692,"context":-0.964168,"insufficient":-0.467586,"manual":-0.948537,"needs":-0.467586,"review":-0.467586,"behavior":-0.51591,"to":-0.51591,"unable":-0.51591,"unknown":-0.51591,"verify":-0.51591,"configuration":-0.748553,"evidence":-0.748553,"need":-0.748553,"runtime":-0.748553,"available":-0.53911,"for":-0.53911,"no":-0.53911,"verification":-0.53911,"cannot":-0.589843,"confirm":-0.589843,"without":-0.589843,"check":-0.572701,"effective":-0.572701,"of":-0.572701,"requires":-0.572701},{"产环":-0.581976,"产环境":-0.581976,"保护":-0.778235,"保护属":-0.18283,"响应":-0.139999,"响应缺":-0.436436,"境的":-0.18283,"境的实":-0.18283,"实测":-0.572594,"实测响":-0.18283,"少必":-0.436436,"少必要":-0.18283,"属性":-0.754495,"应缺":-0.436436,"应缺少":-0.436436,"必要":-0.18283,"必要保":-0.18283,"护属":-0.18283,"护属性":-0.18283,"测响":-0.18283,"测响应":-0.18283,"环境":-0.064932,"环境的":-0.18283,"生产":-1.071143,"生产环":-0.581976,"的实":-0.18283,"的实测":-0.18283,"缺少":0.718992,"缺少必":-0.436436,"要保":-0.18283,"要保护":-0.18283,"上会":-0.232886,"上会话":-0.232886,"会话":-0.46119,"会话未":-0.232886,"全属":-0.422763,"全属性":-0.422763,"启用":-0.157346,"启用规":-0.232886,"安全":-0.77763,"安全属":-0.422763,"定的":-0.232886,"定的安":-0.232886,"未启":-0.232886,"未启用":-0.232886,"用规":-0.232886,"用规定":-0.232886,"的安":-0.232886,"的安全":-0.232886,"线上":-0.93982,"线上会":-0.232886,"规定":-0.232886,"规定的":-0.232886,"话未":-0.232886,"话未启":-0.232886,"中未":-0.234631,"中未设":-0.234631,"全响":-0.234631,"全响应":-0.234631,"响应头":-0.234631,"回中":-0.234631,"回中未":-0.234631,"安全响":-0.234631,"实际":0.895836,"实际返":-0.448801,"应头":-0.234631,"未设":-0.463414,"未设置":-0.463414,"置安":-0.424354,"置安全":-0.424354,"设置":-0.819749,"设置安":-0.424354,"返回":-0.586146,"返回中":-0.234631,"际返":-0.448801,"际返回":-0.448801,"包含":-0.471253,"包含未":-0.256814,"含未":-0.256814,"含未脱":-0.256814,"字段":-0.620254,"实际日":-0.256814,"志包":-0.256814,"志包含":-0.256814,"感字":-0.444893,"感字段":-0.444893,"敏感":-0.937415,"敏感字":-0.444893,"敏的":-0.256814,"敏的敏":-0.256814,"日志":-0.446409,"日志包":-0.256814,"未脱":-0.256814,"未脱敏":-0.256814,"的敏":-0.256814,"的敏感":-0.256814,"脱敏":-0.01844,"脱敏的":-0.256814,"际日":-0.256814,"际日志":-0.256814,"了保":-0.260214,"了保护":-0.260214,"保护开":-0.427036,"关闭":-0.427036,"关闭了":-0.260214,"前配":-0.260214,"前配置":-0.260214,"开关":-0.427036,"当前":-0.511425,"当前配":-0.260214,"护开":-0.427036,"护开关":-0.427036,"明确":-0.260214,"明确关":-0.260214,"确关":-0.260214,"确关闭":-0.260214,"置明":-0.260214,"置明确":-0.260214,"配置":0.680211,"配置明":-0.260214,"闭了":-0.260214,"闭了保":-0.260214,"仍在":-0.242448,"仍在输":-0.242448,"出原":-0.242448,"出原始":-0.242448,"原始":-0.455929,"原始字":-0.242448,"在输":-0.431794,"在输出":-0.431794,"境仍":-0.242448,"境仍在":-0.242448,"始字":-0.242448,"始字段":-0.242448,"环境仍":-0.242448,"输出":-0.431794,"输出原":-0.242448,"上实":-0.383986,"上实测":-0.383986,"仍然":-0.374749,"仍然暴":-0.213,"内部":-0.213,"内部调":-0.213,"实测仍":-0.213,"暴露":-0.213,"暴露内":-0.213,"测仍":-0.551448,"测仍然":-0.374749,"然暴":-0.213,"然暴露":-0.213,"线上实":-0.383986,"试详":-0.213,"试详情":-0.213,"详情":-0.429078,"调试":-0.213,"调试详":-0.213,"部调":-0.213,"部调试":-0.213,"露内":-0.213,"露内部":-0.213,"上日":-0.262698,"上日志":-0.262698,"了完":-0.262698,"了完整":-0.262698,"保留":-0.262698,"保留了":-0.262698,"凭据":-0.485849,"到线":-0.262698,"到线上":-0.262698,"完整":0.225607,"完整凭":-0.262698,"志保":-0.262698,"志保留":-0.262698,"整凭":-0.262698,"整凭据":-0.262698,"日志保":-0.262698,"查到":-0.262698,"查到线":-0.262698,"检查":0.243053,"检查到":-0.262698,"留了":-0.262698,"留了完":-0.262698,"线上日":-0.262698,"中缺":-0.272914,"中缺少":-0.272914,"会话安":-0.272914,"全标":-0.272914,"全标记":-0.272914,"响应中":-0.272914,"安全标":-0.272914,"实响":-0.483228,"实响应":-0.483228,"少会":-0.272914,"少会话":-0.272914,"应中":-0.272914,"应中缺":-0.272914,"标记":-0.272914,"真实":-0.234261,"真实响":-0.483228,"缺少会":-0.272914,"话安":-0.272914,"话安全":-0.272914,"允许":-0.294886,"允许缓":-0.294886,"实测敏":-0.294886,"感页":-0.294886,"感页面":-0.294886,"敏感页":-0.294886,"测敏":-0.294886,"测敏感":-0.294886,"缓存":-0.294886,"许缓":-0.294886,"许缓存":-0.294886,"面允":-0.294886,"面允许":-0.294886,"页面":-0.294886,"页面允":-0.294886,"务实":-0.257582,"务实际":-0.257582,"原始错":-0.257582,"回原":-0.257582,"回原始":-0.257582,"始错":-0.257582,"始错误":-0.257582,"服务":-0.257582,"服务实":-0.257582,"误详":-0.257582,"误详情":-0.257582,"返回原":-0.257582,"错误":-0.257582,"错误详":-0.257582,"中看":-0.238355,"中看到":-0.238355,"仍能":-0.238355,"仍能在":-0.238355,"内容":0.257439,"到明":-0.238355,"到明文":-0.238355,"在日":-0.238355,"在日志":-0.238355,"复测":-0.397868,"复测仍":-0.397868,"志中":-0.238355,"志中看":-0.238355,"文内":-0.238355,"文内容":-0.238355,"日志中":-0.238355,"明文":-0.766339,"明文内":-0.238355,"测仍能":-0.238355,"看到":-0.238355,"看到明":-0.238355,"能在":-0.238355,"能在日":-0.238355,"信息":0.310086,"信息过":-0.250959,"启敏":-0.250959,"启敏感":-0.250959,"已生":-0.510945,"已生效":-0.510945,"开启":-0.250959,"开启敏":-0.250959,"息过":-0.250959,"息过滤":-0.250959,"感信":-0.40936,"感信息":-0.40936,"效的":-0.250959,"效的配":-0.250959,"敏感信":-0.40936,"未开":-0.250959,"未开启":-0.250959,"生效":-0.120719,"生效的":-0.250959,"的配":-0.250959,"的配置":-0.250959,"置未":-0.250959,"置未开":-0.250959,"过滤":-0.250959,"配置未":-0.250959,"产实":-0.273608,"产实例":-0.273608,"例未":-0.273608,"例未设":-0.273608,"实例":-0.273608,"实例未":-0.273608,"实生":-0.273608,"实生产":-0.273608,"已核":-0.273608,"已核实":-0.273608,"核实":0.890015,"核实生":-0.273608,"生产实":-0.273608,"置限":-0.273608,"置限制":-0.273608,"设置限":-0.273608,"限制":-0.273608,"于关":-0.208128,"于关闭":-0.208128,"关处":-0.208128,"关处于":-0.208128,"关闭状":-0.208128,"处于":-0.208128,"处于关":-0.208128,"实测保":-0.44945,"开关处":-0.208128,"测保":-0.44945,"测保护":-0.44945,"状态":0.615513,"闭状":-0.208128,"闭状态":-0.208128,"产日":-0.29493,"产日志":-0.29493,"在明":-0.29493,"在明文":-0.29493,"存在":-0.29493,"存在明":-0.29493,"志存":-0.29493,"志存在":-0.29493,"文记":-0.29493,"文记录":-0.29493,"日志存":-0.29493,"明文记":-0.29493,"生产日":-0.29493,"记录":0.240212,"前响":-0.29582,"前响应":-0.29582,"少必需":-0.29582,"当前响":-0.29582,"必需":-0.29582,"必需属":-0.29582,"需属":-0.29582,"需属性":-0.29582,"上复":-0.197998,"上复测":-0.197998,"仍然返":-0.197998,"回敏":-0.197998,"回敏感":-0.197998,"然返":-0.197998,"然返回":-0.197998,"线上复":-0.197998,"返回敏":-0.197998,"confirmed":-0.59694,"flag":-0.367271,"in":-1.915701,"live":-1.123154,"missing":0.377185,"required":-0.367271,"response":-0.658216,"contain":-0.447309,"data":-1.068015,"logs":-0.669919,"production":-0.925089,"raw":-0.447309,"sensitive":-0.447309,"actual":0.261864,"debug":-0.354612,"details":-0.354612,"exposes":-0.354612,"disabled":-0.429225,"protection":-0.833583,"settings":0.550086,"verified":-0.795528,"observed":-0.484988,"output":-0.484988,"field":-0.287409,"unmasked":-0.287409,"为文":-0.218523,"为文档":-0.218523,"产配":-0.218523,"产配置":-0.218523,"仅为":-0.535806,"仅为文":-0.218523,"启用保":-0.405725,"已启":0.030889,"已启用":0.030889,"文档":-0.535806,"文档示":-0.218523,"档示":-0.218523,"档示例":-0.218523,"生产配":-0.218523,"用保":-0.405725,"用保护":-0.405725,"示例":-0.455293,"置已":-0.48137,"置已启":-0.218523,"配置已":-0.48137,"不参":-0.438803,"不参与":-0.438803,"与部":-0.438803,"与部署":-0.438803,"具不":-0.319336,"具不参":-0.319336,"参与":-0.285764,"参与部":-0.438803,"夹具":-0.319336,"夹具不":-0.319336,"测试":-0.413754,"测试夹":-0.319336,"试夹":-0.319336,"试夹具":-0.319336,"部署":0.396342,"上已":-0.454731,"上已启":-0.226447,"告警":-0.226447,"告警来":-0.226447,"快照":-0.412468,"旧版":-0.226447,"旧版快":-0.226447,"来自":-0.226447,"来自旧":-0.226447,"版快":-0.226447,"版快照":-0.226447,"线上已":-0.454731,"自旧":-0.226447,"自旧版":-0.226447,"警来":-0.226447,"警来自":-0.226447,"下线":-0.215832,"修正":-0.215832,"前版":-0.40279,"前版本":-0.40279,"历史":-0.215832,"历史版":-0.215832,"史版":-0.215832,"史版本":-0.215832,"已修":-0.215832,"已修正":-0.215832,"已经":-0.215832,"已经下":-0.215832,"当前版":-0.40279,"本已":-0.431665,"本已修":-0.215832,"本已经":-0.215832,"版本":-0.599587,"版本已":-0.431665,"经下":-0.215832,"经下线":-0.215832,"上线":-0.280809,"例文":-0.280809,"例文件":-0.280809,"包上":-0.280809,"包上线":-0.280809,"向示":-0.280809,"向示例":-0.280809,"打包":-0.280809,"打包上":-0.280809,"扫描":-0.280809,"扫描结":-0.280809,"指向":-0.280809,"指向示":-0.280809,"描结":-0.280809,"描结果":-0.280809,"文件":0.193895,"未打":-0.280809,"未打包":-0.280809,"果指":-0.280809,"果指向":-0.280809,"示例文":-0.280809,"结果":0.286124,"结果指":-0.280809,"实测已":-0.23077,"已正":-0.458673,"已正确":-0.458673,"正确":-0.458673,"正确设":-0.23077,"测已":-0.23077,"测已正":-0.23077,"确设":-0.23077,"确设置":-0.23077,"一添":-0.257056,"一添加":-0.257056,"关统":-0.257056,"关统一":-0.257056,"加保":-0.257056,"加保护":-0.257056,"响应已":-0.257056,"已由":-0.257056,"已由网":-0.257056,"应已":-0.257056,"应已由":-0.257056,"添加":-0.257056,"添加保":-0.257056,"由网":-0.257056,"由网关":-0.257056,"统一":-0.494062,"统一添":-0.257056,"网关":0.483747,"网关统":-0.257056,"出前":-0.231112,"出前完":-0.231112,"前完":-0.231112,"前完成":-0.231112,"字段在":-0.231112,"完成":-0.231112,"完成脱":-0.231112,"已确":-0.617539,"已确认":-0.617539,"成脱":-0.231112,"成脱敏":-0.231112,"段在":-0.231112,"段在输":-0.231112,"确认":0.891275,"确认敏":-0.231112,"认敏":-0.231112,"认敏感":-0.231112,"输出前":-0.231112,"上无":-0.236295,"上无此":-0.236295,"于测":-0.236295,"于测试":-0.236295,"属于":-0.506861,"属于测":-0.236295,"已验":-0.236295,"已验证":-0.236295,"数据":-0.120653,"无此":-0.236295,"无此问":-0.236295,"此问":-0.236295,"此问题":-0.236295,"测试数":-0.363086,"线上无":-0.236295,"证线":-0.236295,"证线上":-0.236295,"试数":-0.363086,"试数据":-0.363086,"问题":-0.236295,"验证":-0.236295,"验证线":-0.236295,"不进":-0.260022,"不进入":-0.260022,"仅包":-0.260022,"仅包含":-0.260022,"入生":-0.260022,"入生产":-0.260022,"包含模":-0.260022,"含模":-0.260022,"含模拟":-0.260022,"拟数":-0.260022,"拟数据":-0.260022,"模拟":-0.260022,"模拟数":-0.260022,"进入":-0.260022,"进入生":-0.260022,"于单":-0.319593,"于单元":-0.319593,"元测":-0.319593,"元测试":-0.319593,"单元":-0.319593,"单元测":-0.319593,"属于单":-0.319593,"未部":-0.319593,"未部署":-0.319593,"本属":-0.319593,"本属于":-0.319593,"样本":0.17373,"样本属":-0.319593,"该样":-0.319593,"该样本":-0.319593,"前策":-0.309409,"前策略":-0.309409,"失效":-0.309409,"已失":-0.309409,"已失效":-0.309409,"当前策":-0.309409,"略已":-0.309409,"略已生":-0.309409,"策略":0.200461,"策略已":-0.309409,"置已失":-0.309409,"该配":-0.309409,"该配置":-0.309409,"位符":-0.393951,"使用":0.109025,"使用占":-0.393951,"占位":-0.393951,"占位符":-0.393951,"实凭":-0.270146,"实凭据":-0.270146,"无真":-0.270146,"无真实":-0.270146,"用占":-0.393951,"用占位":-0.393951,"真实凭":-0.270146,"确认使":-0.270146,"认使":-0.270146,"认使用":-0.270146,"与构":0.113383,"与构建":0.113383,"为说":-0.36911,"为说明":-0.36911,"仅为说":-0.36911,"参与构":0.113383,"明文档":-0.36911,"未参":-0.36911,"未参与":-0.36911,"构建":0.113383,"说明":-0.36911,"说明文":-0.36911,"上已正":-0.272269,"中废":-0.272269,"中废弃":-0.272269,"命中":-0.272269,"命中废":-0.272269,"废弃":-0.272269,"废弃模":-0.272269,"弃模":-0.272269,"弃模板":-0.272269,"模板":0.133074,"正确配":-0.272269,"确配":-0.272269,"确配置":-0.272269,"与当":-0.225918,"与当前":-0.225918,"快照与":-0.225918,"无关":-0.225918,"旧快":-0.225918,"旧快照":-0.225918,"本无":-0.225918,"本无关":-0.225918,"照与":-0.225918,"照与当":-0.225918,"版本无":-0.225918,"确认旧":-0.225918,"认旧":-0.225918,"认旧快":-0.225918,"一设":-0.284795,"一设置":-0.284795,"保护有":-0.284795,"关已":-0.284795,"关已统":-0.284795,"已统":-0.284795,"已统一":-0.284795,"护有":-0.284795,"护有效":-0.284795,"有效":0.302681,"统一设":-0.284795,"网关已":-0.284795,"据使":-0.161911,"据使用":-0.161911,"数据使":-0.161911,"a":-0.473849,"deployment":0.593353,"excluded":-0.473849,"fixture":-0.473849,"from":-0.473849,"only":-1.090553,"test":-0.76295,"already":-1.138947,"current":-0.37184,"fixed":-0.37184,"obsolete":-0.37184,"snapshot":-0.37184,"version":-0.37184,"documentation":-0.447422,"fake":-0.447422,"sample":0.722658,"before":-0.526063,"logging":-0.526063,"masked":-0.526063,"value":0.567044,"correct":-0.443253,"gateway":-0.443253,"header":-0.443253,"sets":-0.443253,"and":-0.362899,"deployed":-0.362899,"never":-0.362899,"上证":0.403659,"上证据":0.403659,"判断":1.170628,"判断实":0.403659,"实际状":0.85064,"少线":0.403659,"少线上":0.403659,"断实":0.403659,"断实际":0.403659,"无法":2.300511,"无法判":1.170628,"法判":1.170628,"法判断":1.170628,"线上证":0.403659,"缺少线":0.403659,"证据":0.916869,"际状":0.85064,"际状态":0.85064,"充配":0.604205,"充配置":0.604205,"前环":0.604205,"前环境":0.604205,"境未":0.604205,"境未知":0.604205,"当前环":0.604205,"未知":1.452224,"环境未":0.604205,"补充":1.093083,"补充配":0.604205,"要补":0.604205,"要补充":0.604205,"需要":1.455272,"需要补":0.604205,"仅凭":0.418215,"仅凭模":0.418215,"凭模":0.418215,"凭模板":0.418215,"否生":0.418215,"否生效":0.418215,"无法确":1.193269,"是否":1.488667,"是否生":0.418215,"最终":0.856102,"最终是":0.418215,"板无":0.418215,"板无法":0.418215,"模板无":0.418215,"法确":1.193269,"法确认":0.806425,"确认最":0.418215,"终是":0.418215,"终是否":0.418215,"认最":0.418215,"认最终":0.418215,"上下":1.018233,"上下文":1.018233,"下文":1.018233,"人工":0.522114,"人工核":0.522114,"实际响":0.522114,"对实":0.522114,"对实际":0.522114,"少上":0.522114,"少上下":0.522114,"工核":0.522114,"工核对":0.522114,"核对":0.522114,"核对实":0.522114,"缺少上":0.522114,"际响":0.522114,"际响应":0.522114,"需人":0.522114,"需人工":0.522114,"不能":0.558377,"不能确":0.558377,"供运":0.558377,"供运行":0.558377,"尚不":0.558377,"尚不能":0.558377,"提供":0.974266,"提供运":0.558377,"未提":0.974266,"未提供":0.974266,"能确":0.558377,"能确认":0.558377,"行记":0.558377,"行记录":0.558377,"运行":1.020139,"运行记":0.558377,"一步":0.601896,"一步复":0.601896,"不足":0.601896,"复核":0.601896,"据不":0.601896,"据不足":0.601896,"步复":0.601896,"步复核":0.601896,"要进":0.601896,"要进一":0.601896,"证据不":0.601896,"进一":0.601896,"进一步":0.601896,"需要进":0.601896,"于外":0.576588,"于外部":0.576588,"值未":0.576588,"值未知":0.576588,"决于":0.576588,"决于外":0.576588,"取决":0.576588,"取决于":0.576588,"外部":0.576588,"外部配":0.576588,"实际值":0.576588,"部配":0.576588,"部配置":0.576588,"际值":0.576588,"际值未":0.576588,"件是":0.493459,"件是否":0.493459,"判断测":0.493459,"否参":0.493459,"否参与":0.493459,"文件是":0.493459,"断测":0.493459,"断测试":0.493459,"是否参":0.493459,"测试文":0.493459,"试文":0.493459,"试文件":0.493459,"关的":0.616754,"关的有":0.616754,"到网":0.616754,"到网关":0.616754,"取到":0.616754,"取到网":0.616754,"效配":0.616754,"效配置":0.616754,"有效配":0.616754,"未获":0.616754,"未获取":0.616754,"的有":0.616754,"的有效":0.616754,"网关的":0.616754,"获取":0.616754,"获取到":0.616754,"和真":0.507541,"和真实":0.507541,"围和":0.507541,"围和真":0.507541,"实数":0.507541,"实数据":0.507541,"实部":0.507541,"实部署":0.507541,"据来":0.507541,"据来源":0.507541,"数据来":0.507541,"来源":0.507541,"核实部":0.507541,"真实数":0.507541,"署范":0.507541,"署范围":0.507541,"范围":0.507541,"范围和":0.507541,"要核":0.507541,"要核实":0.507541,"部署范":0.507541,"需要核":0.507541,"份配":0.560438,"份配置":0.560438,"使用哪":0.560438,"哪份":0.560438,"哪份配":0.560438,"时使":0.560438,"时使用":0.560438,"用哪":0.560438,"用哪份":0.560438,"确认运":0.560438,"行时":0.560438,"行时使":0.560438,"认运":0.560438,"认运行":0.560438,"运行时":0.560438,"需确":0.560438,"需确认":0.560438,"供完":0.510128,"供完整":0.510128,"完整样":0.510128,"排除":0.510128,"排除风":0.510128,"提供完":0.510128,"整样":0.510128,"整样本":0.510128,"无法排":0.510128,"法排":0.510128,"法排除":0.510128,"除风":0.510128,"除风险":0.510128,"风险":0.510128,"否已":0.863985,"否已脱":0.466212,"已脱":0.466212,"已脱敏":0.466212,"志是":0.466212,"志是否":0.466212,"日志是":0.466212,"是否已":0.863985,"确认日":0.466212,"认日":0.466212,"认日志":0.466212,"少部":0.814095,"少部署":0.814095,"待核":0.814095,"待核实":0.814095,"缺少部":0.814095,"署信":0.814095,"署信息":0.814095,"部署信":0.814095,"响应的":0.520695,"定响":0.520695,"定响应":0.520695,"应的":0.520695,"应的最":0.520695,"最终内":0.520695,"法确定":0.520695,"的最":0.520695,"的最终":0.520695,"确定":0.520695,"确定响":0.520695,"终内":0.520695,"终内容":0.520695,"充上":0.594609,"充上下":0.594609,"实测结":0.594609,"无实":0.594609,"无实测":0.594609,"暂无":0.594609,"暂无实":0.594609,"测结":0.594609,"测结果":0.594609,"补充上":0.594609,"需补":0.594609,"需补充":0.594609,"保护是":0.481343,"判断保":0.481343,"否已启":0.481343,"护是":0.481343,"护是否":0.481343,"断保":0.481343,"断保护":0.481343,"关策":0.52926,"关策略":0.52926,"态未":0.52926,"态未知":0.52926,"查网":0.52926,"查网关":0.52926,"检查网":0.52926,"状态未":0.52926,"网关策":0.52926,"需检":0.52926,"需检查":0.52926,"context":1.906034,"insufficient":0.942444,"manual":1.800779,"needs":0.942444,"review":0.942444,"behavior":1.124596,"to":1.124596,"unable":1.124596,"unknown":1.124596,"verify":1.124596,"configuration":1.29641,"evidence":1.29641,"need":1.29641,"runtime":1.29641,"available":1.239981,"for":1.239981,"no":1.239981,"verification":1.239981,"cannot":1.147956,"confirm":1.147956,"without":1.147956,"check":1.032519,"effective":1.032519,"of":1.032519,"requires":1.032519},{"产环":0.071006,"产环境":0.071006,"保护":0.738466,"保护属":-0.218523,"响应":-0.675559,"响应缺":-0.45319,"境的":-0.218523,"境的实":-0.218523,"实测":0.036473,"实测响":-0.218523,"少必":-0.45319,"少必要":-0.218523,"属性":-0.058292,"应缺":-0.45319,"应缺少":-0.45319,"必要":-0.218523,"必要保":-0.218523,"护属":-0.218523,"护属性":-0.218523,"测响":-0.218523,"测响应":-0.218523,"环境":-0.178331,"环境的":-0.218523,"生产":-0.036401,"生产环":0.071006,"的实":-0.218523,"的实测":-0.218523,"缺少":-1.134597,"缺少必":-0.45319,"要保":-0.218523,"要保护":-0.218523,"上会":-0.320828,"上会话":-0.320828,"会话":-0.566301,"会话未":-0.320828,"全属":0.386808,"全属性":0.386808,"启用":0.265507,"启用规":-0.320828,"安全":-0.124282,"安全属":0.386808,"定的":-0.320828,"定的安":-0.320828,"未启":-0.320828,"未启用":-0.320828,"用规":-0.320828,"用规定":-0.320828,"的安":-0.320828,"的安全":-0.320828,"线上":0.033907,"线上会":-0.320828,"规定":-0.320828,"规定的":-0.320828,"话未":-0.320828,"话未启":-0.320828,"中未":-0.279193,"中未设":-0.279193,"全响":-0.279193,"全响应":-0.279193,"响应头":-0.279193,"回中":-0.279193,"回中未":-0.279193,"安全响":-0.279193,"实际":-1.208483,"实际返":-0.460492,"应头":-0.279193,"未设":-0.51347,"未设置":-0.51347,"置安":0.424772,"置安全":0.424772,"设置":0.656808,"设置安":0.424772,"返回":-0.599136,"返回中":-0.279193,"际返":-0.460492,"际返回":-0.460492,"包含":0.34147,"包含未":-0.292155,"含未":-0.292155,"含未脱":-0.292155,"字段":-0.056969,"实际日":-0.292155,"志包":-0.292155,"志包含":-0.292155,"感字":0.271202,"感字段":0.271202,"敏感":-0.368699,"敏感字":0.271202,"敏的":-0.292155,"敏的敏":-0.292155,"日志":-0.993991,"日志包":-0.292155,"未脱":-0.292155,"未脱敏":-0.292155,"的敏":-0.292155,"的敏感":-0.292155,"脱敏":0.064197,"脱敏的":-0.292155,"际日":-0.292155,"际日志":-0.292155,"了保":-0.281459,"了保护":-0.281459,"保护开":-0.498012,"关闭":-0.498012,"关闭了":-0.281459,"前配":-0.281459,"前配置":-0.281459,"开关":-0.498012,"当前":0.465752,"当前配":-0.281459,"护开":-0.498012,"护开关":-0.498012,"明确":-0.281459,"明确关":-0.281459,"确关":-0.281459,"确关闭":-0.281459,"置明":-0.281459,"置明确":-0.281459,"配置":-0.103016,"配置明":-0.281459,"闭了":-0.281459,"闭了保":-0.281459,"仍在":-0.364518,"仍在输":-0.364518,"出原":-0.364518,"出原始":-0.364518,"原始":-0.538292,"原始字":-0.364518,"在输":0.205221,"在输出":0.205221,"境仍":-0.364518,"境仍在":-0.364518,"始字":-0.364518,"始字段":-0.364518,"环境仍":-0.364518,"输出":0.205221,"输出原":-0.364518,"上实":-0.448987,"上实测":-0.448987,"仍然":-0.390402,"仍然暴":-0.227692,"内部":-0.227692,"内部调":-0.227692,"实测仍":-0.227692,"暴露":-0.227692,"暴露内":-0.227692,"测仍":-0.561274,"测仍然":-0.390402,"然暴":-0.227692,"然暴露":-0.227692,"线上实":-0.448987,"试详":-0.227692,"试详情":-0.227692,"详情":-0.413534,"调试":-0.227692,"调试详":-0.227692,"部调":-0.227692,"部调试":-0.227692,"露内":-0.227692,"露内部":-0.227692,"上日":-0.25477,"上日志":-0.25477,"了完":-0.25477,"了完整":-0.25477,"保留":-0.25477,"保留了":-0.25477,"凭据":0.236165,"到线":-0.25477,"到线上":-0.25477,"完整":-0.464917,"完整凭":-0.25477,"志保":-0.25477,"志保留":-0.25477,"整凭":-0.25477,"整凭据":-0.25477,"日志保":-0.25477,"查到":-0.25477,"查到线":-0.25477,"检查":-0.472623,"检查到":-0.25477,"留了":-0.25477,"留了完":-0.25477,"线上日":-0.25477,"中缺":-0.300249,"中缺少":-0.300249,"会话安":-0.300249,"全标":-0.300249,"全标记":-0.300249,"响应中":-0.300249,"安全标":-0.300249,"实响":0.24727,"实响应":0.24727,"少会":-0.300249,"少会话":-0.300249,"应中":-0.300249,"应中缺":-0.300249,"标记":-0.300249,"真实":0.404894,"真实响":0.24727,"缺少会":-0.300249,"话安":-0.300249,"话安全":-0.300249,"允许":-0.317047,"允许缓":-0.317047,"实测敏":-0.317047,"感页":-0.317047,"感页面":-0.317047,"敏感页":-0.317047,"测敏":-0.317047,"测敏感":-0.317047,"缓存":-0.317047,"许缓":-0.317047,"许缓存":-0.317047,"面允":-0.317047,"面允许":-0.317047,"页面":-0.317047,"页面允":-0.317047,"务实":-0.225842,"务实际":-0.225842,"原始错":-0.225842,"回原":-0.225842,"回原始":-0.225842,"始错":-0.225842,"始错误":-0.225842,"服务":-0.225842,"服务实":-0.225842,"误详":-0.225842,"误详情":-0.225842,"返回原":-0.225842,"错误":-0.225842,"错误详":-0.225842,"中看":-0.232758,"中看到":-0.232758,"仍能":-0.232758,"仍能在":-0.232758,"内容":-0.429625,"到明":-0.232758,"到明文":-0.232758,"在日":-0.232758,"在日志":-0.232758,"复测":-0.395021,"复测仍":-0.395021,"志中":-0.232758,"志中看":-0.232758,"文内":-0.232758,"文内容":-0.232758,"日志中":-0.232758,"明文":0.134635,"明文内":-0.232758,"测仍能":-0.232758,"看到":-0.232758,"看到明":-0.232758,"能在":-0.232758,"能在日":-0.232758,"信息":-0.709883,"信息过":-0.264389,"启敏":-0.264389,"启敏感":-0.264389,"已生":0.337974,"已生效":0.337974,"开启":-0.264389,"开启敏":-0.264389,"息过":-0.264389,"息过滤":-0.264389,"感信":-0.423862,"感信息":-0.423862,"效的":-0.264389,"效的配":-0.264389,"敏感信":-0.423862,"未开":-0.264389,"未开启":-0.264389,"生效":0.123284,"生效的":-0.264389,"的配":-0.264389,"的配置":-0.264389,"置未":-0.264389,"置未开":-0.264389,"过滤":-0.264389,"配置未":-0.264389,"产实":-0.283944,"产实例":-0.283944,"例未":-0.283944,"例未设":-0.283944,"实例":-0.283944,"实例未":-0.283944,"实生":-0.283944,"实生产":-0.283944,"已核":-0.283944,"已核实":-0.283944,"核实":-0.79342,"核实生":-0.283944,"生产实":-0.283944,"置限":-0.283944,"置限制":-0.283944,"设置限":-0.283944,"限制":-0.283944,"于关":-0.264724,"于关闭":-0.264724,"关处":-0.264724,"关处于":-0.264724,"关闭状":-0.264724,"处于":-0.264724,"处于关":-0.264724,"实测保":0.340707,"开关处":-0.264724,"测保":0.340707,"测保护":0.340707,"状态":-0.590876,"闭状":-0.264724,"闭状态":-0.264724,"产日":-0.304587,"产日志":-0.304587,"在明":-0.304587,"在明文":-0.304587,"存在":-0.304587,"存在明":-0.304587,"志存":-0.304587,"志存在":-0.304587,"文记":-0.304587,"文记录":-0.304587,"日志存":-0.304587,"明文记":-0.304587,"生产日":-0.304587,"记录":-0.536377,"前响":-0.278503,"前响应":-0.278503,"少必需":-0.278503,"当前响":-0.278503,"必需":-0.278503,"必需属":-0.278503,"需属":-0.278503,"需属性":-0.278503,"上复":-0.200472,"上复测":-0.200472,"仍然返":-0.200472,"回敏":-0.200472,"回敏感":-0.200472,"然返":-0.200472,"然返回":-0.200472,"线上复":-0.200472,"返回敏":-0.200472,"confirmed":-0.703038,"flag":-0.427648,"in":-0.030545,"live":0.033503,"missing":-1.158782,"required":-0.427648,"response":-0.715595,"contain":-0.590266,"data":1.153137,"logs":-0.851314,"production":-1.096203,"raw":-0.590266,"sensitive":-0.590266,"actual":-1.107634,"debug":-0.357164,"details":-0.357164,"exposes":-0.357164,"disabled":-0.637377,"protection":-0.935861,"settings":-1.000427,"verified":0.304178,"observed":-0.389007,"output":-0.389007,"field":-0.343393,"unmasked":-0.343393,"为文":0.454882,"为文档":0.454882,"产配":0.454882,"产配置":0.454882,"仅为":1.049272,"仅为文":0.454882,"启用保":0.846294,"已启":0.554058,"已启用":0.554058,"文档":1.049272,"文档示":0.454882,"档示":0.454882,"档示例":0.454882,"生产配":0.454882,"用保":0.846294,"用保护":0.846294,"示例":0.904859,"置已":0.993808,"置已启":0.454882,"配置已":0.993808,"不参":0.805116,"不参与":0.805116,"与部":0.805116,"与部署":0.805116,"具不":0.59141,"具不参":0.59141,"参与":1.008854,"参与部":0.805116,"夹具":0.59141,"夹具不":0.59141,"测试":1.245396,"测试夹":0.59141,"试夹":0.59141,"试夹具":0.59141,"部署":0.625073,"上已":0.915891,"上已启":0.473271,"告警":0.473271,"告警来":0.473271,"快照":0.825308,"旧版":0.473271,"旧版快":0.473271,"来自":0.473271,"来自旧":0.473271,"版快":0.473271,"版快照":0.473271,"线上已":0.915891,"自旧":0.473271,"自旧版":0.473271,"警来":0.473271,"警来自":0.473271,"下线":0.439583,"修正":0.439583,"前版":0.794591,"前版本":0.794591,"历史":0.439583,"历史版":0.439583,"史版":0.439583,"史版本":0.439583,"已修":0.439583,"已修正":0.439583,"已经":0.439583,"已经下":0.439583,"当前版":0.794591,"本已":0.879166,"本已修":0.439583,"本已经":0.439583,"版本":1.195405,"版本已":0.879166,"经下":0.439583,"经下线":0.439583,"上线":0.537501,"例文":0.537501,"例文件":0.537501,"包上":0.537501,"包上线":0.537501,"向示":0.537501,"向示例":0.537501,"打包":0.537501,"打包上":0.537501,"扫描":0.537501,"扫描结":0.537501,"指向":0.537501,"指向示":0.537501,"描结":0.537501,"描结果":0.537501,"文件":0.199326,"未打":0.537501,"未打包":0.537501,"果指":0.537501,"果指向":0.537501,"示例文":0.537501,"结果":0.213607,"结果指":0.537501,"实测已":0.745052,"已正":1.163701,"已正确":1.163701,"正确":1.163701,"正确设":0.745052,"测已":0.745052,"测已正":0.745052,"确设":0.745052,"确设置":0.745052,"一添":0.571436,"一添加":0.571436,"关统":0.571436,"关统一":0.571436,"加保":0.571436,"加保护":0.571436,"响应已":0.571436,"已由":0.571436,"已由网":0.571436,"应已":0.571436,"应已由":0.571436,"添加":0.571436,"添加保":0.571436,"由网":0.571436,"由网关":0.571436,"统一":1.103122,"统一添":0.571436,"网关":0.485178,"网关统":0.571436,"出前":0.589589,"出前完":0.589589,"前完":0.589589,"前完成":0.589589,"字段在":0.589589,"完成":0.589589,"完成脱":0.589589,"已确":1.303764,"已确认":1.303764,"成脱":0.589589,"成脱敏":0.589589,"段在":0.589589,"段在输":0.589589,"确认":0.345927,"确认敏":0.589589,"认敏":0.589589,"认敏感":0.589589,"输出前":0.589589,"上无":0.483663,"上无此":0.483663,"于测":0.483663,"于测试":0.483663,"属于":0.977781,"属于测":0.483663,"已验":0.483663,"已验证":0.483663,"数据":0.930894,"无此":0.483663,"无此问":0.483663,"此问":0.483663,"此问题":0.483663,"测试数":0.706872,"线上无":0.483663,"证线":0.483663,"证线上":0.483663,"试数":0.706872,"试数据":0.706872,"问题":0.483663,"验证":0.483663,"验证线":0.483663,"不进":0.666654,"不进入":0.666654,"仅包":0.666654,"仅包含":0.666654,"入生":0.666654,"入生产":0.666654,"包含模":0.666654,"含模":0.666654,"含模拟":0.666654,"拟数":0.666654,"拟数据":0.666654,"模拟":0.666654,"模拟数":0.666654,"进入":0.666654,"进入生":0.666654,"于单":0.588697,"于单元":0.588697,"元测":0.588697,"元测试":0.588697,"单元":0.588697,"单元测":0.588697,"属于单":0.588697,"未部":0.588697,"未部署":0.588697,"本属":0.588697,"本属于":0.588697,"样本":0.304159,"样本属":0.588697,"该样":0.588697,"该样本":0.588697,"前策":0.635054,"前策略":0.635054,"失效":0.635054,"已失":0.635054,"已失效":0.635054,"当前策":0.635054,"略已":0.635054,"略已生":0.635054,"策略":0.338722,"策略已":0.635054,"置已失":0.635054,"该配":0.635054,"该配置":0.635054,"位符":0.734332,"使用":0.421563,"使用占":0.734332,"占位":0.734332,"占位符":0.734332,"实凭":0.513779,"实凭据":0.513779,"无真":0.513779,"无真实":0.513779,"用占":0.734332,"用占位":0.734332,"真实凭":0.513779,"确认使":0.513779,"认使":0.513779,"认使用":0.513779,"与构":0.343739,"与构建":0.343739,"为说":0.695883,"为说明":0.695883,"仅为说":0.695883,"参与构":0.343739,"明文档":0.695883,"未参":0.695883,"未参与":0.695883,"构建":0.343739,"说明":0.695883,"说明文":0.695883,"上已正":0.531211,"中废":0.531211,"中废弃":0.531211,"命中":0.531211,"命中废":0.531211,"废弃":0.531211,"废弃模":0.531211,"弃模":0.531211,"弃模板":0.531211,"模板":0.278755,"正确配":0.531211,"确配":0.531211,"确配置":0.531211,"与当":0.431867,"与当前":0.431867,"快照与":0.431867,"无关":0.431867,"旧快":0.431867,"旧快照":0.431867,"本无":0.431867,"本无关":0.431867,"照与":0.431867,"照与当":0.431867,"版本无":0.431867,"确认旧":0.431867,"认旧":0.431867,"认旧快":0.431867,"一设":0.638387,"一设置":0.638387,"保护有":0.638387,"关已":0.638387,"关已统":0.638387,"已统":0.638387,"已统一":0.638387,"护有":0.638387,"护有效":0.638387,"有效":0.271792,"统一设":0.638387,"网关已":0.638387,"据使":0.291583,"据使用":0.291583,"数据使":0.291583,"a":0.859659,"deployment":0.228838,"excluded":0.859659,"fixture":0.859659,"from":0.859659,"only":2.384453,"test":1.495262,"already":2.563322,"current":0.942962,"fixed":0.942962,"obsolete":0.942962,"snapshot":0.942962,"version":0.942962,"documentation":1.167895,"fake":1.167895,"sample":0.425835,"before":1.104476,"logging":1.104476,"masked":1.104476,"value":0.498176,"correct":0.970977,"gateway":0.970977,"header":0.970977,"sets":0.970977,"and":0.780236,"deployed":0.780236,"never":0.780236,"上证":-0.167487,"上证据":-0.167487,"判断":-0.647205,"判断实":-0.167487,"实际状":-0.393038,"少线":-0.167487,"少线上":-0.167487,"断实":-0.167487,"断实际":-0.167487,"无法":-1.189459,"无法判":-0.647205,"法判":-0.647205,"法判断":-0.647205,"线上证":-0.167487,"缺少线":-0.167487,"证据":-0.427373,"际状":-0.393038,"际状态":-0.393038,"充配":-0.306334,"充配置":-0.306334,"前环":-0.306334,"前环境":-0.306334,"境未":-0.306334,"境未知":-0.306334,"当前环":-0.306334,"未知":-0.720243,"环境未":-0.306334,"补充":-0.555805,"补充配":-0.306334,"要补":-0.306334,"要补充":-0.306334,"需要":-0.753132,"需要补":-0.306334,"仅凭":-0.225494,"仅凭模":-0.225494,"凭模":-0.225494,"凭模板":-0.225494,"否生":-0.225494,"否生效":-0.225494,"无法确":-0.582364,"是否":-0.834284,"是否生":-0.225494,"最终":-0.423001,"最终是":-0.225494,"板无":-0.225494,"板无法":-0.225494,"模板无":-0.225494,"法确":-0.582364,"法确认":-0.407881,"确认最":-0.225494,"终是":-0.225494,"终是否":-0.225494,"认最":-0.225494,"认最终":-0.225494,"上下":-0.480518,"上下文":-0.480518,"下文":-0.480518,"人工":-0.223764,"人工核":-0.223764,"实际响":-0.223764,"对实":-0.223764,"对实际":-0.223764,"少上":-0.223764,"少上下":-0.223764,"工核":-0.223764,"工核对":-0.223764,"核对":-0.223764,"核对实":-0.223764,"缺少上":-0.223764,"际响":-0.223764,"际响应":-0.223764,"需人":-0.223764,"需人工":-0.223764,"不能":-0.283673,"不能确":-0.283673,"供运":-0.283673,"供运行":-0.283673,"尚不":-0.283673,"尚不能":-0.283673,"提供":-0.491271,"提供运":-0.283673,"未提":-0.491271,"未提供":-0.491271,"能确":-0.283673,"能确认":-0.283673,"行记":-0.283673,"行记录":-0.283673,"运行":-0.540359,"运行记":-0.283673,"一步":-0.301225,"一步复":-0.301225,"不足":-0.301225,"复核":-0.301225,"据不":-0.301225,"据不足":-0.301225,"步复":-0.301225,"步复核":-0.301225,"要进":-0.301225,"要进一":-0.301225,"证据不":-0.301225,"进一":-0.301225,"进一步":-0.301225,"需要进":-0.301225,"于外":-0.278213,"于外部":-0.278213,"值未":-0.278213,"值未知":-0.278213,"决于":-0.278213,"决于外":-0.278213,"取决":-0.278213,"取决于":-0.278213,"外部":-0.278213,"外部配":-0.278213,"实际值":-0.278213,"部配":-0.278213,"部配置":-0.278213,"际值":-0.278213,"际值未":-0.278213,"件是":-0.318895,"件是否":-0.318895,"判断测":-0.318895,"否参":-0.318895,"否参与":-0.318895,"文件是":-0.318895,"断测":-0.318895,"断测试":-0.318895,"是否参":-0.318895,"测试文":-0.318895,"试文":-0.318895,"试文件":-0.318895,"关的":-0.340305,"关的有":-0.340305,"到网":-0.340305,"到网关":-0.340305,"取到":-0.340305,"取到网":-0.340305,"效配":-0.340305,"效配置":-0.340305,"有效配":-0.340305,"未获":-0.340305,"未获取":-0.340305,"的有":-0.340305,"的有效":-0.340305,"网关的":-0.340305,"获取":-0.340305,"获取到":-0.340305,"和真":-0.279285,"和真实":-0.279285,"围和":-0.279285,"围和真":-0.279285,"实数":-0.279285,"实数据":-0.279285,"实部":-0.279285,"实部署":-0.279285,"据来":-0.279285,"据来源":-0.279285,"数据来":-0.279285,"来源":-0.279285,"核实部":-0.279285,"真实数":-0.279285,"署范":-0.279285,"署范围":-0.279285,"范围":-0.279285,"范围和":-0.279285,"要核":-0.279285,"要核实":-0.279285,"部署范":-0.279285,"需要核":-0.279285,"份配":-0.308954,"份配置":-0.308954,"使用哪":-0.308954,"哪份":-0.308954,"哪份配":-0.308954,"时使":-0.308954,"时使用":-0.308954,"用哪":-0.308954,"用哪份":-0.308954,"确认运":-0.308954,"行时":-0.308954,"行时使":-0.308954,"认运":-0.308954,"认运行":-0.308954,"运行时":-0.308954,"需确":-0.308954,"需确认":-0.308954,"供完":-0.255118,"供完整":-0.255118,"完整样":-0.255118,"排除":-0.255118,"排除风":-0.255118,"提供完":-0.255118,"整样":-0.255118,"整样本":-0.255118,"无法排":-0.255118,"法排":-0.255118,"法排除":-0.255118,"除风":-0.255118,"除风险":-0.255118,"风险":-0.255118,"否已":-0.453684,"否已脱":-0.22184,"已脱":-0.22184,"已脱敏":-0.22184,"志是":-0.22184,"志是否":-0.22184,"日志是":-0.22184,"是否已":-0.453684,"确认日":-0.22184,"认日":-0.22184,"认日志":-0.22184,"少部":-0.371055,"少部署":-0.371055,"待核":-0.371055,"待核实":-0.371055,"缺少部":-0.371055,"署信":-0.371055,"署信息":-0.371055,"部署信":-0.371055,"响应的":-0.238423,"定响":-0.238423,"定响应":-0.238423,"应的":-0.238423,"应的最":-0.238423,"最终内":-0.238423,"法确定":-0.238423,"的最":-0.238423,"的最终":-0.238423,"确定":-0.238423,"确定响":-0.238423,"终内":-0.238423,"终内容":-0.238423,"充上":-0.303233,"充上下":-0.303233,"实测结":-0.303233,"无实":-0.303233,"无实测":-0.303233,"暂无":-0.303233,"暂无实":-0.303233,"测结":-0.303233,"测结果":-0.303233,"补充上":-0.303233,"需补":-0.303233,"需补充":-0.303233,"保护是":-0.275727,"判断保":-0.275727,"否已启":-0.275727,"护是":-0.275727,"护是否":-0.275727,"断保":-0.275727,"断保护":-0.275727,"关策":-0.263568,"关策略":-0.263568,"态未":-0.263568,"态未知":-0.263568,"查网":-0.263568,"查网关":-0.263568,"检查网":-0.263568,"状态未":-0.263568,"网关策":-0.263568,"需检":-0.263568,"需检查":-0.263568,"context":-0.941867,"insufficient":-0.474858,"manual":-0.852242,"needs":-0.474858,"review":-0.474858,"behavior":-0.608685,"to":-0.608685,"unable":-0.608685,"unknown":-0.608685,"verify":-0.608685,"configuration":-0.547857,"evidence":-0.547857,"need":-0.547857,"runtime":-0.547857,"available":-0.700871,"for":-0.700871,"no":-0.700871,"verification":-0.700871,"cannot":-0.558113,"confirm":-0.558113,"without":-0.558113,"check":-0.459819,"effective":-0.459819,"of":-0.459819,"requires":-0.459819}]},"evaluation":[["fix","实测线上 Cookie 缺少 Secure 标记"],["fix","生产环境日志仍在记录未脱敏的用户信息"],["fix","服务把原始错误详情返回给调用者"],["fix","当前部署关闭了会话保护开关"],["fix","生产环境的页面实测允许敏感内容缓存"],["fix","已核实，当前响应未设置媒体类型保护"],["fix","实际返回包含内部调试详情"],["fix","线上记录存有完整的访问凭据"],["fix","Production response exposes raw internal details"],["fix","Verified missing header on live service"],["noise","测试夹具里的值为占位符"],["noise","线上网关已统一添加该标记，复查有效"],["noise","示例文件仅用于文档，不参与打包"],["noise","运行版本已修正，命中了早期快照"],["noise","实际日志输出前已完成脱敏"],["noise","仅为模拟数据，未参与部署"],["noise","旧版快照已失效，线上保护已启用"],["noise","当前部署已设置此属性"],["noise","Test fixture only, no deployment"],["noise","Obsolete snapshot, current release already fixed"],["review","需确认网关有没有覆盖这个配置"],["review","缺少最终响应样本"],["review","未提供实测信息，无法判断"],["review","这条告警的部署环境未知"],["review","缺少当前版本的运行记录，需人工核实"],["review","是否包含真实数据尚不清楚"],["review","需要补充缓存策略的上下文"],["review","实际值由外部服务决定，仍需复核"],["review","Unable to confirm without runtime data"],["review","Needs manual review of deployment context"]]};
+/* Same engine in the packaged browser app and the Node regression suite. */
+'use strict';
+function createEngine(bundle) {
+  const {model, docs, patches} = bundle;
+  const labels = model.labels;
+  const terms = text => (text.toLowerCase().match(/[a-z0-9]+|[\u4e00-\u9fff]+/g) || []).flatMap(w => {
+    if (!/^[\u4e00-\u9fff]/.test(w)) return [w];
+    const out = [];
+    for (const n of [2,3]) for(let i=0; i<=w.length-n; i++) out.push(w.slice(i,i+n));
+    return out;
+  });
+  function predict(text, threshold=.6) {
+    const counts = new Map();
+    for (const k of terms(text)) {
+      if (Object.hasOwn(model.idf,k)) counts.set(k, (counts.get(k)||0)+1);
+    }
+    const v = Array.from(counts, ([k,n]) => [k, n*model.idf[k]]);
+    const norm = Math.sqrt(v.reduce((s,[,x])=>s+x*x,0)) || 1;
+    const scores = model.weights.map(w=>v.reduce((s,[k,x])=>s+w[k]*x/norm,0));
+    const exps = scores.map(s=>Math.exp(s-Math.max(...scores)));
+    const probs = exps.map(x=>x/exps.reduce((a,b)=>a+b,0));
+    const score = Math.max(...probs), winner = probs.indexOf(score);
+    const keywords = v.map(([k,x])=>[k,model.weights[winner][k]*x/norm])
+      .filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k])=>k);
+    const defer = score < threshold || v.length < 2;
+    return {raw:labels[winner], label:defer?'review':labels[winner], probs, score, keywords, defer};
+  }
+  // Inverted index with BM25 length normalization. Only fixed local notes are indexed.
+  const posts = new Map(), lengths = [];
+  docs.forEach((d,i)=>{
+    const words=terms([d.id,d.title,d.cwe,d.keywords,d.topic,d.body].join(' '));
+    lengths.push(words.length);
+    for(const w of words) {
+      if(!posts.has(w)) posts.set(w,new Map());
+      const p=posts.get(w);
+      p.set(i,1+(p.get(i)||0));
+    }
+  });
+  const avgLen = lengths.reduce((x,y)=>x+y)/docs.length;
+  function retrieve(q, count=2) {
+    const values = new Map();
+    for(const w of new Set(terms(q))) {
+      const posting=posts.get(w);
+      if(!posting) continue;
+      const idf=Math.log(1+(docs.length-posting.size+.5)/(posting.size+.5));
+      for(const [i,tf] of posting) {
+        const k=1.2*(.25+.75*lengths[i]/avgLen);
+        values.set(i,(values.get(i)||0)+idf*tf*2.2/(tf+k));
+      }
+    }
+    return Array.from(values,([i,score])=>({...docs[i],score}))
+        .sort((a,b)=>b.score-a.score).slice(0,count);
+  }
+  const clean = (s,n=360) => typeof s === 'string' ? s.slice(0,n)
+    .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ')
+    .replace(/\bBearer\s+\S+/gi,'Bearer [已遮盖]')
+    .replace(/((?:token|password|api[_-]?key|secret|authorization)["']?\s*[:=]\s*)["']?[^\s"',;]+["']?/gi,'$1[已遮盖]')
+    .trim() : '';
+  function parse(src, demo=false) {
+    if(src?.version!=='2.1.0'||!Array.isArray(src.runs)) throw Error('请选择含有 runs 的 SARIF 2.1.0 文件。');
+    if(src.runs.length>50) throw Error('一个文件最多支持 50 个 run。');
+    const out=[];
+    for(const run of src.runs) {
+      const driver=run?.tool?.driver;
+      if(!driver || !Array.isArray(run.results)) throw Error('缺少 tool.driver 或 results 数组。');
+      if(out.length+run.results.length>500) throw Error('最多支持 500 条告警，请拆分后再导入。');
+      const rules=Array.isArray(driver.rules)?driver.rules:[];
+      const byId=new Map(rules.map(r=>[r?.id,r]));
+      const tool=clean(driver.name,64)||'SARIF';
+      for(const r of run.results) {
+        if(!r||typeof r!=='object'||Array.isArray(r)) throw Error('发现无效的 result。');
+        if(['pass','notApplicable'].includes(r.kind)) continue;
+        const rule=byId.get(r.ruleId) || (Number.isInteger(r.ruleIndex)?rules[r.ruleIndex]:null);
+        const id=clean(r.ruleId||rule?.id,90)||'未标记规则';
+        const evidence=clean(r.message?.text||r.message?.markdown||rule?.fullDescription?.text);
+        const title=clean(r.properties?.displayTitle||rule?.shortDescription?.text||evidence||id,110)||id;
+        const loc=r.locations?.[0]?.physicalLocation, a=loc?.artifactLocation;
+        const uri=a?.uri || (Number.isInteger(a?.index)?run.artifacts?.[a.index]?.location?.uri:'');
+        const file=clean(uri,240).split(/[?#]/)[0]||'未指定位置';
+        const line=loc?.region?.startLine;
+        const snippet=loc?.region?.snippet?.text || loc?.contextRegion?.snippet?.text;
+        const context=typeof snippet==='string'?snippet.slice(0,1800).split(/\r?\n/).slice(0,12)
+          .map(t=>clean(t,180)).join('\n'):'';
+        const sev=r.level||rule?.defaultConfiguration?.level||'warning';
+        const tags=[rule?.properties?.tags,r.properties?.tags].filter(Array.isArray).flat().filter(t=>typeof t==='string');
+        const cwe=(tags.join(' ')+' '+id).match(/cwe[-_: ]?0*(\d{1,5})/i)?.[1];
+        const index=out.length;
+        out.push({index,tool,id,title,evidence,file,context,line:Number.isSafeInteger(line)&&line>0?line:null,
+          risk:sev==='error'?'high':sev==='warning'?'medium':'low',cwe:cwe?'CWE-'+cwe:'',
+          patch:demo&&src===bundle.sample?patches[index]:undefined});
+      }
+    }
+    if(!out.length) throw Error('报告中没有可处理的告警。');
+    return out;
+  }
+  function run(src,demo=false,threshold=.6) {
+    return parse(src,demo).map(row=>{
+      const topics=[row.id,row.title,row.cwe,row.evidence].join(' ');
+      const refs=retrieve(topics);
+      const pred=predict(row.evidence, threshold);
+      // A recommendation never applies a change, dismisses a finding or closes a case.
+      return {...row,refs,pred,suggest:pred.label};
+    });
+  }
+  // Only exercise a fixed, synthetic policy on an isolated object. Never execute text.
+  function apply(p) { return {...p.original,[p.key]:p.value}; }
+  function output(rule, cfg) {
+    switch(rule) {
+      case 'SECURE': case 'HTTPONLY':
+        return {cookie:cfg.name+'=example; Path='+cfg.path+(cfg.secure?'; Secure':'')+
+                (cfg.httpOnly?'; HttpOnly':'')+(cfg.sameSite?'; SameSite='+cfg.sameSite:'')};
+      case 'LOG': return {requestId:cfg.requestId?'demo-42':'',token:cfg.maskToken?'***':'example-value'};
+      case 'ERROR': return {status:cfg.status, message:'Request failed', ...(cfg.includeTrace?{trace:'fixture'}:{})};
+      case 'CACHE': return {type:cfg.contentType,cache:cfg.cacheControl};
+      case 'MIME': return {type:cfg.contentType,options:cfg.typeOptions};
+      default: throw Error('不支持的样例类型');
+    }
+  }
+  const contracts={
+    SECURE:['会话只经安全连接传输', r=>r.cookie.split('; ').includes('Secure')],
+    HTTPONLY:['会话 Cookie 启用 HttpOnly', r=>r.cookie.split('; ').includes('HttpOnly')],
+    LOG:['日志使用掩码并保留请求编号', r=>r.token==='***'&&r.requestId==='demo-42'],
+    ERROR:['错误响应省略内部堆栈', r=>!('trace' in r)&&r.status===500],
+    CACHE:['敏感响应不写入缓存', r=>r.cache==='no-store'&&r.type==='application/json'],
+    MIME:['保留类型并关闭类型嗅探', r=>r.options==='nosniff'&&r.type==='text/plain']
+  };
+  function verify(p, candidate=apply(p)) {
+    const [name,ok]=contracts[p.rule], before=output(p.rule,p.original), after=output(p.rule,candidate);
+    const checks=[
+      {name:'基线能复现样例策略不符合项',pass:!ok(before)},
+      {name,pass:ok(after)},
+      {name:'其余配置字段保持不变',pass:Object.keys(candidate).length===Object.keys(p.original).length&&
+        Object.keys(p.original).every(k=>k===p.key||candidate[k]===p.original[k])}
+    ];
+    return {checks,before,after,passed:checks.every(c=>c.pass),engine:'JavaScript'};
+  }
+  function evaluate(threshold=.6) {
+    const cm=labels.map(()=>labels.map(()=>0));
+    const cases=bundle.evaluation.map(([gold,text])=>{
+      const result=predict(text,threshold);
+      cm[labels.indexOf(gold)][labels.indexOf(result.label)]++;
+      return {text,gold,...result};
+    });
+    const f1=labels.map((_,i)=>2*cm[i][i]/Math.max(1,cm[i].reduce((a,b)=>a+b)+cm.reduce((s,r)=>s+r[i],0)));
+    return {threshold,labels,confusion:cm,n:cases.length,macroF1:f1.reduce((a,b)=>a+b)/labels.length,
+      accuracy:cases.filter(c=>c.gold===c.label).length/cases.length,
+      manual:cases.filter(c=>c.label==='review').length,cases};
+  }
+  return {run,predict,retrieve,parse,apply,verify,evaluate,clean};
+}
+if(typeof module!=='undefined'&&module.exports) module.exports=createEngine;
+
+const paths={
+  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  alert:'M10.4 4 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.6 4a1.85 1.85 0 0 0-3.2 0Z M12 9v5m0 3.5h.01',
+  list:'M8 5h13M8 12h13M8 19h13 M3 5h.1M3 12h.1M3 19h.1',
+  shield:'M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5Z M8.5 11.5l2.5 2.6 5-5',
+  fix:'M20.5 7.3a6.2 6.2 0 0 1-7.9 7.3l-6.3 6.3a2.4 2.4 0 0 1-3.4-3.4l6.4-6.3A6.2 6.2 0 0 1 16.7 3L13 6.7l.8 3.5 3.2.6Z',
+  file:'M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z M13 2v6h6 M8 12h7m-7 4h5',
+  book:'M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15',
+  chart:'M3 3v18h18M8 16v-5m5 5V5m5 11V9',
+  flask:'M9 3h6M10 3v6l-6 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9V3M8 14h8',
+  pulse:'M2 12h5l3-9 4 18 3-9h5',
+  cog:'M9.8 2h4.4l.7 2.5 2.1 1.2 2.6-.6 2.1 3.8-1.8 1.9v2.4l1.8 1.9-2.1 3.8-2.6-.6-2.1 1.2-.7 2.5H9.8l-.7-2.5L7 18.3l-2.6.6-2.1-3.8 1.8-1.9v-2.4L2.3 8.9l2.1-3.8 2.6.6 2.1-1.2Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2m0 3h.01',
+  panel:'M4 4h16a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 4 4ZM9 4v16',
+  box:'M3 7 12 2l9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+  folder:'M3.5 5h6l2 2H21a1 1 0 0 1 1 1v11a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19V6.5A1.5 1.5 0 0 1 3.5 5Z',
+  branch:'M6 3v12m0 0a3 3 0 1 0 0 6 3 3 0 1 0 0-6Zm0 0q12 0 12-6m0 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  down:'m6 9 6 6 6-6',next:'m9 5 7 7-7 7',prev:'m15 5-7 7 7 7',
+  upload:'M3 15v4q0 2 2 2h14q2 0 2-2v-4M12 16V3M6.5 8.5 12 3l5.5 5.5',
+  download:'M3 15v4q0 2 2 2h14q2 0 2-2v-4M12 3v13m-5.5-5.5L12 16l5.5-5.5',
+  plus:'M12 5v14M5 12h14',close:'M5 5l14 14m0-14L5 19',check:'m4 12 5 5L20 6',
+  tick:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM7.5 12l3 3L17 8.8',
+  search:'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0ZM16 16l5.3 5.3',
+  filter:'M3 7h6m4 0h8M3 17h11m4 0h3M13 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+  expand:'M9 3H3v6M15 3h6v6M3 15v6h6m6 0h6v-6',
+  cpu:'M6 5h12q1 0 1 1v12q0 1-1 1H6q-1 0-1-1V6q0-1 1-1Z M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+  refresh:'M20.5 10A8.7 8.7 0 0 0 5 6.5L3 9m0-6v6h6m-5.5 5A8.7 8.7 0 0 0 19 17.5l2-2.5m0 6v-6h-6',
+  database:'M20 6a8 3 0 1 1-16 0 8 3 0 1 1 16 0ZM4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',
+  spark:'M10 3c1.2 7 2.4 8.1 8 9.4-5.7 1.2-6.7 2.3-8 9.1C8.8 15 7.8 13.7 2 12.4 8 11 8.8 10 10 3ZM19 2v6m-3-3h6',
+  code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+  diff:'M4 7h8M8 3v8M13 17h8M19 4 5 20',
+  ext:'M14 3h7v7M21 3 11 13M10 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-5',
+  undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
+  lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 0 1 10 0v3m-5 4v3',
+  terminal:'M3 5h18v14H3ZM6 9l3 3-3 3m6 0h5',
+  user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21q0-7 8-7t8 7',
+  dots:'M5 12h.1m6.9 0h.1m6.9 0h.1',
+  layers:'M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5'
+};
+function icon(name,size=18) {
+  return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.grid}"/></svg>`;
+}
+const logo=`<svg width="36" height="40" viewBox="0 0 40 44" aria-hidden="true"><defs><linearGradient id="lg" x2=".7" y2="1"><stop stop-color="#c5b8ff"/><stop offset="1" stop-color="#7652ff"/></linearGradient></defs><path fill="url(#lg)" d="M20 1 38 8v11C38 30 30 38 20 43 10 38 2 30 2 19V8Z"/><path fill="#4a2ebc" d="M20 43C30 38 38 30 38 19V8L20 15Z"/><path fill="white" d="M7 27 18.3 8.8q1.7-2.3 3.4 0L33 27h-6.5L20 16l-6.6 11Z"/><path fill="white" d="m16.8 28 3.2-5.3 3.3 5.3-3.3 3.2Z"/></svg>`;
+
+const $ = sel=>document.querySelector(sel);
+const E = createEngine(DATA);
+const server = document.documentElement.dataset.server==='on';
+const modal=$('#modal');
+const escapeMap={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+const esc = x => String(x??'').replace(/[&<>"']/g,c=>escapeMap[c]);
+const pct = v => (100*v).toFixed(1)+'%';
+const dur = () => new Date().toLocaleTimeString('zh-CN',{hour12:false});
+const pages={
+  desk:['grid','审计工作台'],alerts:['alert','全部告警'],fixes:['fix','修复验证'],reports:['file','审计报告'],
+  docs:['book','安全知识库'],eval:['flask','模型评估'],logs:['pulse','运行日志']
+};
+const risks={high:'高危',medium:'中危',low:'低危'};
+const names={fix:'建议修复',review:'待复核',noise:'疑似误报',passed:'验证通过',dismissed:'已排除',failed:'验证失败'};
+const types=['fix','review','noise'];
+const statusIcons={fix:'fix',review:'clock',noise:'shield',passed:'tick',dismissed:'tick',failed:'alert'};
+const storageKey='aegis-demo-v1.2';
+function initial() {
+  return {page:'desk',selected:0,tab:0,risk:'',verdict:'',query:'',offset:0,demo:true,project:'aurora-api',
+    edits:{},logs:[],docsQuery:'',threshold:.60,expanded:false,menu:false,model:'',evalFilter:false};
+}
+let s=initial(), src=DATA.sample, rows=E.run(src,true), busy=false, toastTimer;
+try {
+  const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+  if(saved?.edits && Array.isArray(saved.logs)) {
+    s.edits=saved.edits; s.logs=saved.logs; s.threshold=saved.threshold||.60;
+    rows=E.run(src,true,s.threshold);
+  }
+} catch {}
+function save() {
+  if(s.demo) {
+    try {localStorage.setItem(storageKey,JSON.stringify({edits:s.edits,logs:s.logs,threshold:s.threshold}));} catch {}
+  }
+}
+function track(event,detail) {
+  s.logs.unshift({event,detail,time:dur()});
+  s.logs=s.logs.slice(0,150); save();
+}
+function toast(text) {
+  clearTimeout(toastTimer); $('#toast').textContent=text; $('#toast').classList.add('show');
+  toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3200);
+}
+if(!s.logs.length) track('开始审计','已读取 12 条内置 SARIF 告警，完成本地分类与规范检索。');
+const edit = row=>s.edits[row.index]||{};
+const status = row=>edit(row).status||row.suggest;
+const displayId = row=>'AG-'+String(row.index+1).padStart(3,'0');
+const position = r=>r.file+(r.line?':'+r.line:'');
+const chosen = ()=>rows[s.selected]||rows[0];
+const badge = v=>`<span class="label ${v}">${icon(statusIcons[v],14)}${names[v]}</span>`;
+const chip = k=>`<span class="risk ${k}"><i></i>${risks[k]}</span>`;
+const tag = v=>`<span class="tag">${esc(v)}</span>`;
+const button=(a,ic,t,cl='',other='')=>`<button type="button" class="${cl}" data-act="${a}" ${other}>${ic?icon(ic,17):''}${t}</button>`;
+const ib=(a,ic,t,cl='')=>button(a,ic,'','icon-button '+cl,`title="${t}" aria-label="${t}"`);
+const blank=(msg,desc='')=>`<div class="empty">${icon('layers',29)}<strong>${msg}</strong><span>${desc}</span></div>`;
+function sidebar() {
+  const link=k=>button('nav:'+k,pages[k][0],`<span>${pages[k][1]}</span>${k==='alerts'?`<b>${rows.length}</b>`:''}`,
+    'nav-link '+(s.page===k?'active':''),'title="'+pages[k][1]+'"');
+  return `<aside><div class="brand">${logo}<strong>Aegis<span>AI</span></strong></div>
+  <nav><small>工作空间</small>${['desk','alerts','fixes','reports'].map(link).join('')}
+  <small>分析与研究</small>${['docs','eval','logs'].map(link).join('')}</nav>
+  <div class="side-foot">
+   <button class="local-card" data-act="settings" title="运行设置"><span class="server-icon">${icon('cpu',21)}</span>
+   <span>本地引擎<small><i class="live"></i>${server?'Python 服务':'离线就绪'}</small></span></button>
+   ${button('guide','help','<span>使用指南</span>','nav-link','title="使用指南"')}
+   ${button('settings','cog','<span>运行设置</span>','nav-link','title="运行设置"')}
+  </div></aside>`;
+}
+function topbar() {
+  return `<header>${ib('collapse','panel','切换侧栏')}<i class="vline"></i><span class="crumb">项目空间</span>
+    <span class="slash">/</span>${button('projects','box',`<span>${esc(s.project)}</span>${icon('down',14)}`,'text-btn project')}
+    ${s.demo?`<span class="branch">${icon('branch',14)} main</span>`:''}
+    <div class="grow"></div><span class="secure">${icon('lock',14)} 本地处理</span><i class="vline"></i>
+    ${ib('logs','clock','查看运行日志')}<button class="avatar" data-act="profile" title="工作区信息" aria-label="工作区信息">A</button></header>`;
+}
+function heading() {
+  const act = {
+    eval:button('eval-export','download','导出评估结果','secondary'),
+    docs:tag('OWASP · '+DATA.docs.length+' 条'),
+    logs:button('log-export','download','导出日志','secondary'),
+    reports:button('md','download','导出 Markdown','primary')+button('json','file','导出 JSON','secondary'),
+    fixes:button('original','download','导出补丁集','secondary'),
+  }[s.page] || button('export','download','导出报告','secondary')+button('import','upload','导入 SARIF','primary');
+  return `<div class="heading"><h1>${pages[s.page][1]}</h1>${['desk','alerts','fixes','reports'].includes(s.page)?'<span class="demo">'+(s.demo?'示例项目':'本次导入')+'</span>':''}
+  <div class="grow"></div><div class="actions">${act}</div></div>`;
+}
+function riskCard(){
+  let percentage=0;
+  const groups=Object.keys(risks).map(k=>[k,rows.filter(r=>r.risk===k).length]);
+  const arcs=groups.map(([risk,n])=>{
+    const fraction=n/rows.length*100, start=percentage, gap=Math.min(fraction*.22,1.15);
+    percentage+=fraction;
+    return !n?'':`<circle class="${risk}" cx="60" cy="60" r="52" pathLength="100" fill="none" stroke="currentColor"
+    stroke-width="10" stroke-linecap="butt" stroke-dasharray="${fraction-gap} ${100-fraction+gap}" stroke-dashoffset="${-start-gap/2}" transform="rotate(-90 60 60)"/>`;
+  }).join('');
+  return `<section class="card riskCard"><div class="card-h"><h2>风险分布</h2>${ib('riskHelp','help','分级依据')}</div>
+    <div class="riskBody"><div class="donut"><svg viewBox="0 0 120 120">${arcs}</svg><span><b>${rows.length}</b>条告警</span></div>
+    <div class="legend">${groups.map(([k,n])=>`<button class="${k} ${s.risk===k?'lit':''}" data-act="risk:${k}">
+    <i></i><span>${risks[k]}</span><b>${n}</b><small>${Math.round(100*n/rows.length)}%</small></button>`).join('')}</div></div></section>`;
+}
+function workflow() {
+  const ntest=rows.filter(r=>edit(r).verification).length;
+  const steps=[['file','报告解析'],['layers','上下文提取'],['book','知识检索'],['spark','模型研判'],['user','人工审核'],['shield','回归验证']];
+  return `<section class="card pipeline"><div class="card-h"><h2>审计流程</h2>
+  <span class="flowstate"><i></i>${busy?'正在研判':ntest?ntest+' 项已验证':'等待审核'}</span>
+  <div class="grow"></div>${button('rerun','refresh','重新研判','text-btn rerun',busy?'disabled':'')}</div>
+  <div class="flow">${steps.map(([ic,t],i)=>`<button class="step ${busy?'working':i<4?'done':i===4?'current':ntest?'done':'future'}" data-act="step:${i}">
+    <span class="node">${icon(ic,23)}${!busy&&(i<4||i===5&&ntest)?'<b>'+icon('check',10)+'</b>':''}</span>
+    <span>${t}</span></button>`).join('')}</div></section>`;
+}
+function filtered(){
+  return rows.filter(r=>(!s.risk||s.risk===r.risk)&&(!s.verdict||status(r)===s.verdict)&&
+    [r.id,r.title,r.file,r.evidence,r.cwe,displayId(r)].join(' ').toLowerCase().includes(s.query.trim().toLowerCase()));
+}
+function search(id,q,placeholder) {
+  return `<div class="search">${icon('search',16)}<input id="${id}" autocomplete="off" maxlength="120" placeholder="${placeholder}" value="${esc(q)}" aria-label="${placeholder}"></div>`;
+}
+function table(rowsList, full=false){
+  const n=full?10:6;
+  const items=rowsList.slice(s.offset,s.offset+n);
+  return `<div class="table ${full?'full':''}">
+  <div class="listrow thead"><span>等级</span><span>告警名称 / 位置</span>${full?'<span class="rulecol">规则编号</span>':''}<span>研判状态</span><span></span></div>
+  ${items.map(r=>`<button data-act="choose:${r.index}" class="listrow ${!full&&s.selected===r.index?'selected':''}">
+    ${chip(r.risk)}<span class="r-title"><strong title="${esc(r.title)}">${esc(r.title)}</strong><code title="${esc(position(r))}">${esc(position(r))}</code></span>
+    ${full?'<span class="rulecol mono">'+esc(r.id)+'</span>':''}
+    ${badge(status(r))}${icon('next',14)}</button>`).join('')}
+  ${!items.length?blank('没有符合条件的告警',button('clear','','清除筛选','text-btn violet')):''}
+  <div class="pagination">共 ${rowsList.length} 条<div class="grow"></div>
+    ${button('back','prev','','icon-button','aria-label="上一页" '+(!s.offset?'disabled':''))}
+    <span>${Math.floor(s.offset/n)+1} / ${Math.max(1,Math.ceil(rowsList.length/n))}</span>
+    ${button('forth','next','','icon-button','aria-label="下一页" '+(s.offset+n>=rowsList.length?'disabled':''))}</div>
+  </div>`;
+}
+function listView(full=false){
+  const has=!!(s.risk||s.verdict);
+  const list=filtered();
+  return `<section class="card listCard"><div class="list-h"><h2>告警列表</h2><b class="count">${list.length}</b>
+    <div class="grow"></div>${search('query',s.query,'搜索告警') }
+    ${button('filter','filter','筛选','filter '+(has?'on':''))}</div>
+    ${has?`<div class="chips">${s.risk?chip(s.risk):''}${s.verdict?badge(s.verdict):''}${button('clear','close','清除','text-btn')}</div>`:''}
+    ${table(list,full)}</section>`;
+}
+function diff(r,all=false) {
+  const p=r.patch;
+  if(!p) return '';
+  const before=JSON.stringify(p.original,null,2).split('\n');
+  const after=JSON.stringify(E.apply(p),null,2).split('\n');
+  function line(text,n,k=''){
+    const txt=esc(text).replace(/(&quot;[^&]*?&quot;)(: )/g,'<em>$1</em>$2');
+    return `<div class="code-line ${k}"><span>${n}</span><b>${k==='minus'?'−':k==='plus'?'+':' '}</b><code>${txt}</code></div>`;
+  }
+  return `<div class="codebox"><div class="codebar">${icon('code',15)}<code>${esc(r.file)}</code><span>JSON</span></div>
+   <div class="lines">${before.map((t,i)=>t!==after[i]?line(t,i+1,'minus')+line(after[i],i+1,'plus'):all||Math.abs(i+1-r.line)<=1?line(t,i+1):'').join('')}</div></div>`;
+}
+function refs(r){
+  return r.refs.map(d=>`<a rel="noreferrer noopener" target="_blank" class="ref" href="${d.url}">${icon('book',15)}${esc(d.title)} ${icon('ext',13)}</a>`).join('');
+}
+function checks(v){
+  return `<div class="checklist">${v.checks.map(c=>`<div>${icon(c.pass?'tick':'alert',16)}${esc(c.name)}</div>`).join('')}</div>
+    <div class="outputs"><small>修复前</small><code>${esc(JSON.stringify(v.before))}</code><small>修复后</small><code>${esc(JSON.stringify(v.after))}</code></div>`;
+}
+function reasoning(r) {
+  const p=r.pred, e=edit(r);
+  const note = p.defer?'可识别特征不足或模型分数低于阈值，请核对原始依据。':
+    {fix:'请审核建议变更，并确认与业务约束一致。',review:'现有信息不足，请补充运行环境和有效配置。',noise:'请核实适用范围，再决定是否排除。'}[p.label];
+  return `<div class="verdict"><h3>${icon('spark',18)}模型研判</h3>${badge(p.label)}<div class="grow"></div>
+    <span class="score" title="分类器最高类别分数，未经概率校准">模型分数 <b>${pct(p.score)}</b></span></div>
+    <p class="evidence">${esc(r.evidence||'报告未提供可读的证据。')}${p.defer||!r.patch?' '+note:''}</p>
+    ${e.advice?`<div class="note">本地复核 · ${esc(e.advice.model)} · ${names[e.advice.decision]}<p>${esc(e.advice.summary)}</p>依据 ${esc(e.advice.citation)}</div>`:''}
+    ${e.note?`<div class="note">人工意见 · ${names[e.status]} · ${esc(e.note)}</div>`:''}
+    ${!s.demo&&r.context?`<details class="context"><summary>报告附带的片段</summary><pre>${esc(r.context)}</pre><small>仅显示片段，不用于推理或导出。请留意敏感信息。</small></details>`:''}
+    ${r.patch?`<h3 class="subheading">${icon('diff',16)}修复预览</h3>${diff(r)}`:
+       (r.refs.length?`<h3 class="subheading">参考规范</h3><p>${esc(r.refs[0].body)}</p>${refs(r)}`:blank('暂无匹配规范','请人工核实规则与证据'))}`;
+}
+function trace(r) {
+  const p=r.pred,e=edit(r);
+  const entries=[
+    ['报告解析',r.tool+' · '+r.id],
+    ['上下文提取',position(r)+' · '+(r.cwe||'未提供 CWE')],
+    ['BM25 检索',r.refs.map(d=>d.title+' '+d.score.toFixed(2)).join(' / ')||'未匹配到参考规范'],
+    ['本地分类',types.map((k,i)=>names[k]+' '+pct(p.probs[i])).join(' · ')],
+    ['分流依据',(p.defer?'触发人工复核规则':'采用模型首选类别')+' · 特征 '+(p.keywords.join('、')||'不足')],
+    ...(e.advice?[['本地复核工具',e.advice.trace.join(' · ')],['复核建议',names[e.advice.decision]+' · '+e.advice.citation]]:[]),
+    ['人工审核',e.status?names[e.status]+' '+(e.time||''):'等待操作'],
+    ['回归验证',e.verification?(e.verification.engine+' · '+names[e.status]):'尚未执行']
+  ];
+  return `<div class="trace">${entries.map(([t,desc])=>`<div><b>${t}</b><p>${esc(desc)}</p></div>`).join('')}</div>`;
+}
+function detail(r,expanded=false) {
+  if(!r) return `<section class="card detail">${blank('暂无选中告警')}</section>`;
+  const e=edit(r), pass=e.verification?.passed;
+  const tabs=['研判详情',pass?'验证结果':'修复方案','执行轨迹'];
+  return `<section class="card detail" id="${expanded?'expandedDetail':'detail'}"><div class="detail-h">
+    ${chip(r.risk)}<span class="id mono">${displayId(r)}</span>${r.cwe?tag(r.cwe):''}<div class="grow"></div>
+    ${!expanded?ib('expand','expand','展开详情'):''}</div>
+    <h2 class="detail-title">${esc(r.title)}</h2>
+    <div class="location">${icon('file',15)}<code>${esc(position(r))}</code></div>
+    <div class="tabs">${tabs.map((t,i)=>button('tab:'+i,'',t,i===s.tab?'active':'')).join('')}</div>
+    <div class="detail-body">${s.tab===0?reasoning(r):s.tab===2?trace(r):e.verification?
+    `<div class="verdict">${badge(status(r))} ${esc(e.verification.engine)} · 样例回归</div>${checks(e.verification)}`:
+    `${r.patch?diff(r,true)+'<p>'+esc(r.patch.note)+'</p>':'<p>当前告警无内置补丁。请在原项目中核对证据和适用条件。</p>'}
+    ${r.refs.length?`<h3 class="subheading">参考规范</h3><p>${esc(r.refs[0].body)}</p>${refs(r)}`:'暂无匹配规范'}`}</div>
+    <div class="detail-actions">${server&&s.demo&&s.model?button('advice','spark','模型复核','secondary'):''}
+    ${e.status?button('undo','undo','撤销处置','secondary'):''}<div class="grow"></div>
+    ${!pass?(r.patch&&!e.status?button('manual','user','人工标记','secondary'):'')+
+        (r.patch&&status(r)!=='dismissed'?button('approve','shield','审核补丁','primary'):button('manual','user','人工复核','primary')):
+         button('patch','download','导出补丁','primary')}</div>
+  </section>`;
+}
+function workspace(){
+  return `<div class="overview">${riskCard()}${workflow()}</div>
+   <div class="split">${listView()}${detail(filtered().find(r=>r.index===s.selected))}</div>`;
+}
+
+function fixes(){
+  const patches=rows.filter(r=>r.patch);
+  return `<section class="card padded"><h2>样例补丁 ${tag(patches.length+' 项')}</h2>
+   <p>逐项审核 JSON 变更。通过后在内存副本上验证，保留原始配置。</p>
+   ${patches.map(r=>`<div class="item">${chip(r.risk)}<div class="grow"><h3>${esc(r.title)}</h3><code>${esc(position(r))}</code></div>
+      ${badge(status(r))}${button('patchview:'+r.index,'',edit(r).verification?'查看结果':'查看补丁','secondary')}</div>`).join('')||
+       blank('导入的报告仅供人工研判','切回示例项目可体验补丁验证。')}</section>`;
+}
+function reportData() {
+  return {project:s.project,source:s.demo?'内置合成样例':'导入的 SARIF',time:new Date().toISOString(),
+      scope:'仅针对已有告警。模型分数未经校准，验证通过仅指样例策略测试通过。',
+      engine:'TF-IDF + Softmax / BM25',threshold:s.threshold,
+      count:rows.length,items:rows.map(r=>({
+        key:displayId(r),source:r.tool,rule:r.id,risk:risks[r.risk],title:r.title,location:position(r),cwe:r.cwe,
+        evidence:r.evidence,prediction:names[r.suggest],topScore:pct(r.pred.score),status:names[status(r)],
+        references:r.refs.map(d=>({title:d.title,url:d.url,score:+d.score.toFixed(3)})),
+        human:edit(r).note||'',advice:edit(r).advice,verification:edit(r).verification,
+        approvedPatch:edit(r).verification?.passed?patchDoc(r):undefined
+      }))};
+}
+function markdown() {
+  const d=reportData();
+  const md = v=>String(v??'').replace(/[\u0000-\u001f]/g,' ').replace(/[\\`*_#<>\[\]()!|~]/g,'\\$&');
+  const lines=['# AegisAI 安全审计报告','',`项目：${md(d.project)} · ${d.source} · ${d.time}`,'',
+    `${d.count} 条告警，${rows.filter(r=>status(r)==='passed').length} 项样例验证通过。${d.scope}`,'',
+    `方法：${d.engine} · 人工复核阈值 ${d.threshold}`,''];
+  for(const a of d.items) {
+    lines.push(`## ${a.key} · ${md(a.title)}`,'',`- 等级：${a.risk} · ${md(a.rule)} · ${md(a.cwe)}`,
+      `- 位置：${md(a.location)}`,`- 报告证据：${md(a.evidence)}`,
+      `- 模型建议：${a.prediction}，最高类别分数 ${a.topScore}`,
+      `- 当前状态：${a.status} · ${md(a.human||'暂无人工备注')}`);
+    if(a.advice) lines.push('- 本地模型复核：'+md(a.advice.summary)+' · '+md(a.advice.citation));
+    if(a.verification) {
+      lines.push('- 样例回归引擎：'+a.verification.engine);
+      for(const c of a.verification.checks) lines.push('  - '+(c.pass?'通过':'失败')+' · '+md(c.name));
+    }
+    for(const ref of a.references) lines.push(`- 参考：[OWASP · ${md(ref.title)}](${ref.url})`);
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+function reports(){
+  return `<section class="card padded"><div class="flex"><h2>${esc(s.project)} · 审计结果</h2><div class="grow"></div>${tag(rows.length+' 条')}</div>
+    <p>仅汇总当前项目已报告的告警。人工意见、预测结果与样例验证分别保存。</p>
+    <div class="metrics">${[['建议修复','fix'],['待复核','review'],['疑似误报','noise'],['验证通过','passed'],['已排除','dismissed']].map(([t,k])=>
+      `<div><span>${t}</span><b>${rows.filter(r=>status(r)===k).length}</b></div>`).join('')}</div>
+    ${rows.map(r=>`<div class="item"><span class="mono muted">${displayId(r)}</span>
+      <div class="grow"><h3>${esc(r.title)}</h3><code>${esc(position(r))}</code></div>${badge(status(r))}
+      ${ib('choose:'+r.index,'expand','查看告警')}</div>`).join('')}</section>`;
+}
+function knowledge() {
+  const docs=s.docsQuery.trim()?E.retrieve(s.docsQuery,8):DATA.docs;
+  return `<section class="card padded"><div class="flex"><h2>本地规范检索</h2><div class="grow"></div>${search('docsQuery',s.docsQuery,'检索关键词或 CWE 编号')}</div>
+    <p>使用 BM25 对内置摘要排序。分数反映查询匹配程度，点击来源可打开 OWASP 原文。</p>
+    <div class="docgrid">${docs.map(d=>`<article>${tag(d.cwe)}<span class="mono muted">${d.score?'BM25 '+d.score.toFixed(2):d.topic}</span>
+    <h3>${esc(d.title)}</h3><p>${esc(d.body)}</p><a class="ref" href="${d.url}" target="_blank" rel="noopener noreferrer">OWASP Cheat Sheet ${icon('ext',14)}</a></article>`).join('')||
+    blank('未找到匹配规范','试试 Cookie、日志或缓存。')}</div></section>`;
+}
+function evaluation(){
+  const m=E.evaluate(s.threshold);
+  return `<div class="card padded"><div class="flex"><h2>本地文本分类器</h2><div class="grow"></div>${tag('TF-IDF + Softmax')}</div>
+   <p>使用 ${DATA.model.count} 条自编短句训练，在另 ${m.n} 条合成短句上评估。以下结果只描述告警文本分类，不代表真实项目的漏洞发现能力。</p>
+   <div class="metrics">${[['准确率',pct(m.accuracy)],['Macro F1',m.macroF1.toFixed(3)],['转人工',m.manual+' / '+m.n],['分类错误',m.cases.filter(c=>c.gold!==c.label).length+' 条']].map(([k,v])=>
+   `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+   <div class="experiment"><div><h3>复核阈值 <b class="violet mono" id="cutval">${pct(s.threshold)}</b></h3>
+   <input aria-label="模型复核阈值" type="range" min="0.35" max="0.95" id="cut" step="0.05" value="${s.threshold}">
+   <p>最高分低于阈值或有效特征少于两个时转人工复核。调整后重算分类，已确认的人工决定保留。</p>
+   ${button('default-cut','refresh','恢复 60%','secondary')}</div>
+   <div><h3>混淆矩阵</h3><table><thead><tr><th>真实 / 预测</th>${types.map(k=>'<th>'+names[k]+'</th>').join('')}</tr></thead>
+   <tbody>${m.confusion.map((row,i)=>`<tr><th>${names[types[i]]}</th>${row.map((n,j)=>`<td class="${i===j?'diag':n?'wrong':''}">${n}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>
+   <section class="card padded subcard"><div class="flex"><h2>逐条预测</h2><div class="grow"></div>
+    ${button('errors','filter',s.evalFilter?'显示全部':'只看错例','secondary')}</div>
+    ${m.cases.filter(c=>!s.evalFilter||c.gold!==c.label).map(c=>`<div class="item"><div class="grow">${esc(c.text)}<small class="block muted">标注为 ${names[c.gold]}</small></div>
+    <span class="mono muted">${pct(c.score)}</span>${badge(c.label)}</div>`).join('')||blank('当前阈值下没有错例')}</section>`;
+}
+function logs(){
+  return `<section class="card padded"><div class="flex"><h2>活动记录</h2><div class="grow"></div>${tag('最近 '+s.logs.length+' 条')}</div>
+   <p>示例项目记录保存在当前浏览器。导入项目的操作仅保留到本次会话结束。</p>
+   ${s.logs.map(l=>`<div class="item"><span class="mono muted">${esc(l.time)}</span><b>${esc(l.event)}</b><div class="grow">${esc(l.detail)}</div></div>`).join('')}</section>`;
+}
+function render(){
+  const content={desk:workspace,alerts:()=>listView(true),fixes,reports,docs:knowledge,eval:evaluation,logs}[s.page]();
+  $('#app').className=(s.expanded?'compact ':'')+(s.menu?'menu':'');
+  $('#app').innerHTML=sidebar()+`<div class="scrim" data-act="collapse"></div><main>${topbar()}<div class="content">${heading()}${content}</div></main>`;
+}
+function dialog(title,body,footer='',wide=false){
+  modal.className=wide?'wide':'';
+  modal.innerHTML=`<div class="modal-h"><h2 id="dialogTitle">${esc(title)}</h2><div class="grow"></div>${ib('cancel','close','关闭')}</div>
+    <div class="modal-body">${body}</div>${footer?'<div class="modal-f">'+footer+'</div>':''}`;
+  if(!modal.open) modal.showModal();
+}
+function finish(action,label,ic='check') {
+  return button('cancel','','取消','secondary')+button(action,ic,label,'primary');
+}
+function guide(){
+  dialog('三分钟演示指南',`<div class="trace">
+    <div><b>选择一条高危告警</b><p>打开 AG-001，在「执行轨迹」查看分类特征、分数和检索依据。</p></div>
+    <div><b>审核补丁并运行回归</b><p>核对 secure 字段的变化，点击「批准并验证」。比较修复前后的 Cookie 输出，下载通过验证的 JSON Patch。</p></div>
+    <div><b>处理证据不足的告警</b><p>选择 AG-004，补充人工意见。审计报告会保留模型的初始结论。</p></div>
+    <div><b>验证模型表现</b><p>切到「模型评估」，比较不同阈值下的混淆矩阵，查看错例。样本均为人工编写的合成短句。</p></div>
+    <div><b>导出或重新开始</b><p>导出报告后，可在运行设置中重置示例项目。外部 SARIF 仅作本地研判。</p></div>
+  </div>`,button('cancel','check','知道了','primary'));
+}
+function settings() {
+  dialog('运行设置',`<div class="settings">
+    <div><b>运行方式</b>${tag(server?'Python 本机服务':'独立离线文件')}</div>
+    <div><b>默认模型</b><code>TF-IDF + Softmax</code></div>
+    <div><b>本地大模型复核</b>${tag(s.model||'未启用')}</div>
+    <div><b>复核阈值</b>${button('nav:eval','flask',pct(s.threshold)+' · 调整','text-btn violet')}</div>
+    <div><b>知识库</b><span>BM25 · ${DATA.docs.length} 条规范</span></div></div>
+    <p>默认在浏览器内分析。源码版可通过 AEGIS_MODEL 指定已安装的 Ollama 本地模型，复核 Agent 只能查询候选规范与当前内置样例，两次推理后停止。</p>
+    <p>独立版使用 JavaScript 策略检查。服务版另用 Python 复核同一份样例。</p>`,
+    (s.demo?button('reset','undo','重置示例项目','secondary'):'')+button('cancel','','完成','primary'));
+}
+function steps(i) {
+  const data=[
+   ['报告解析',`共解析 ${rows.length} 条报告记录。读取 SARIF 2.1.0 常用字段，忽略通过或不适用的检查。`],
+   ['上下文提取','读取规则、消息、文件位置和 CWE 标签。报告中的路径只用于展示。'],
+   ['知识检索','使用 BM25 在本地规范摘要中为每条告警检索最多两条参考依据。'],
+   ['模型研判',`TF-IDF 与三分类线性模型执行建议分流。低于 ${pct(s.threshold)} 或有效特征少于两个的记录交给人工。`],
+   ['人工审核','审核人可补充说明并更改处置状态。审核通过前不会应用样例补丁。'],
+   ['回归验证','仅在内置配置副本上比较变更前后行为、目标策略和非目标字段。不会执行导入代码。']
+  ];
+  const links=['alerts','desk','docs','eval','alerts','fixes'],k=links[i];
+  dialog(data[i][0],'<p>'+data[i][1]+'</p>',button('nav:'+k,pages[k][0],'查看'+pages[k][1],'primary'));
+}
+function openImport(){
+  dialog('导入 SARIF 报告',`<button class="drop" id="drop" data-act="pick">${icon('upload',30)}
+    <strong>选择文件或拖放到这里</strong><span>SARIF 2.1.0 · .sarif / .json · 最大 2 MB</span></button>
+    <p>支持最多 500 条记录。只读取报告字段，不访问文件路径、不执行代码。外部告警需人工处理。</p>
+    <p>导入数据仅保存在当前页面内存。切换前请先导出需要保留的报告。请勿导入含密钥或个人信息的文件。</p>
+    <div class="error" role="alert" id="importError"></div>`,
+    button('sample','download','下载样例','secondary')+button('pick','folder','选择文件','primary'));
+}
+function manual(r) {
+  const options=[['review','待复核'],['fix','建议修复'],['dismissed','已排除']];
+  dialog('人工复核',`<h3>${esc(r.title)}</h3><p>原始建议 · ${names[r.suggest]}</p>
+    <label>处置状态<select id="resolution">${options.map(([v,l])=>`<option value="${v}" ${status(r)===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label>复核依据<textarea id="note" maxlength="360" placeholder="写下决定依据或需要补充的证据">${esc(edit(r).note||'')}</textarea></label>
+    <div id="noteError" class="error"></div>`, finish('decide','保存意见'));
+}
+function approval(r){
+  if(!r.patch) return;
+  dialog('审核补丁',`<div class="flex">${chip(r.risk)}<h3>${esc(r.title)}</h3></div>
+     <p>${esc(r.patch.note)}</p>${diff(r,true)}<div class="note">${icon('lock',16)}
+     仅对示例配置的内存副本应用变更并执行回归检查，不修改磁盘文件。</div>`,finish('verify','批准并验证','shield'),true);
+}
+function filterDialog(){
+  const choices=(list,v)=>Object.entries(list).map(([k,label])=>`<option value="${k}" ${v===k?'selected':''}>${label}</option>`).join('');
+  dialog('筛选告警',`<label>风险等级<select id="risk">${choices({'':'全部等级',...risks},s.risk)}</select></label>
+    <label>研判状态<select id="verdict">${choices({'':'全部状态',...names},s.verdict)}</select></label>`,
+    button('clear','','清除','secondary')+button('applyfilter','check','应用筛选','primary'));
+}
+
+function download(filename,obj,type='application/json') {
+  const blob=new Blob([typeof obj==='string'?obj:JSON.stringify(obj,null,2)],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  document.body.append(a);
+  a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+  track('导出文件',filename); toast('已生成 '+filename);
+}
+function patchDoc(r){
+  const p=r.patch;
+  return [{op:'test',path:'/'+p.key,value:p.original[p.key]},
+          {op:'replace',path:'/'+p.key,value:p.value}];
+}
+function resetFilter(){
+  s.query='';s.risk='';s.verdict='';s.offset=0;
+}
+function syncSelection(first=false){
+  const options=filtered();
+  if(first||!options.some(r=>r.index===s.selected)){
+    s.selected=options[s.offset]?.index??options[0]?.index??-1;
+    s.tab=0;
+  }
+}
+function navigate(page){
+  modal.close();s.menu=false;
+  if(page==='desk'||page==='alerts') {
+    resetFilter();syncSelection();
+    s.offset= Math.floor(s.selected/(page==='desk'?6:10))*(page==='desk'?6:10);
+  }
+  s.page=page;
+  render(); window.scrollTo(0,0);
+}
+function selectRow(index,tab=0) {
+  const returnToDesk=s.page!=='desk';
+  if(returnToDesk) {s.page='desk';resetFilter();s.offset=Math.floor(index/6)*6;}
+  s.selected=index; s.tab=tab;
+  render();
+  if(returnToDesk||window.innerWidth<=1050) $('#detail')?.scrollIntoView({block:'start',behavior:'smooth'});
+}
+function loadData(input,name,demo,reset=false) {
+  const result=E.run(input,demo,s.threshold);
+  const preserved={threshold:s.threshold,expanded:s.expanded,model:s.model};
+  src=input; rows=result;
+  s={...initial(),...preserved,demo,project:name};
+  if(demo&&!reset) {
+    try {const old=JSON.parse(localStorage.getItem(storageKey)||'{}');s.edits=old.edits||{};s.logs=old.logs||[];}catch{}
+  }
+  track('开始审计',`已解析 ${rows.length} 条告警，完成本地研判与知识检索。`);
+  navigate('desk'); toast('已读取 '+rows.length+' 条告警');
+}
+async function importFile(file) {
+  if(!file) return;
+  try {
+    if(file.size>2*1024*1024) throw Error('文件超过 2 MB。');
+    const text=await file.text();
+    if(!modal.open||!$('#drop'))return;
+    const input=JSON.parse(text.replace(/^\uFEFF/,''));
+    loadData(input,E.clean(file.name,80)||'导入项目',false);
+  } catch(e) {
+    const box=$('#importError');
+    if(box)box.textContent=e instanceof SyntaxError?'无法解析 JSON，请检查文件内容。':e.message;
+  }
+}
+async function post(path,obj) {
+  const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj),signal:AbortSignal.timeout(50000)});
+  const payload=await res.json();
+  if(!res.ok) throw Error(payload.error||'本机服务未响应。');
+  return payload;
+}
+async function verifyApproved(r) {
+  if(!s.demo||!r.patch||busy)return;
+  busy=true;
+  dialog('运行回归验证','<p>正在对样例副本执行检查…</p>');
+  try{
+    const v=E.verify(r.patch);
+    if(server) {
+      const other=await post('verify',{index:r.index,approved:true});
+      if(!other.passed||!v.passed) throw Error('两组检查未全部通过，保留原处置状态。');
+      v.engine='JavaScript + Python';
+      v.checks=[...v.checks.map(c=>({...c,name:'JS · '+c.name})),...other.checks.map(c=>({...c,name:'Python · '+c.name}))];
+      v.before=other.before;v.after=other.after;
+    }
+    s.edits[r.index]={...edit(r),status:v.passed?'passed':'failed',verification:v,time:dur()};
+    track('批准样例补丁',displayId(r)+' · '+v.checks.filter(c=>c.pass).length+'/'+v.checks.length+' 项通过 · '+v.engine);
+    s.tab=1; if(s.verdict) s.verdict='';
+    s.offset=6*Math.floor(filtered().findIndex(t=>t.index===r.index)/6);
+    render();
+    dialog(v.passed?'样例验证通过':'样例验证失败',`<div class="flex">${badge(status(r))}<b>${esc(r.title)}</b></div>
+     <p>${v.engine} · ${v.checks.filter(c=>c.pass).length} / ${v.checks.length} 项检查通过</p>${checks(v)}`,
+     (v.passed?button('patch','download','导出补丁','secondary'):'')+button('cancel','check','完成','primary'),true);
+  }catch(e){
+    track('验证未完成',displayId(r)+' · 请检查本机服务。');
+    dialog('验证未完成','<p>'+esc(e.message)+'</p>',button('cancel','','返回','secondary'));
+  }finally{busy=false;}
+}
+async function advice(r) {
+  if(!server||!s.model||!s.demo||busy)return;
+  busy=true;
+  dialog('本地大模型复核','<p>正在用已检索的规范摘要进行复核。关闭窗口会忽略本次结果。</p>');
+  const target=modal.firstElementChild;
+  try{
+    const out=await post('advice',{index:r.index,references:r.refs.map(d=>d.id)});
+    if(!modal.open||modal.firstElementChild!==target||!s.demo)return;
+    s.edits[r.index]={...edit(r),advice:out}; s.tab=0;
+    track('本地模型复核',displayId(r)+' · '+out.model+' · '+names[out.decision]);
+    modal.close();render();toast('已添加第二意见，原始建议保持不变。');
+  }catch(e){if(modal.open&&modal.firstElementChild===target)dialog('模型复核未完成','<p>'+esc(e.message)+'</p>',button('cancel','','返回','secondary'));}
+  finally{busy=false;}
+}
+function changeCut(t) {
+  s.threshold=t; rows=E.run(src,s.demo,t);
+  track('调整复核阈值',pct(t)+' · 已保留人工处置');
+  render();
+}
+async function handle(act) {
+  const [a,arg]=act.split(':'), n=Number(arg),r=chosen();
+  if(busy&&a!=='cancel'){toast('正在处理，请稍候。');return;}
+  switch(a) {
+    case 'nav':return navigate(arg);
+    case 'collapse':
+      if(window.innerWidth<=760)s.menu=!s.menu;else s.expanded=!s.expanded;
+      return render();
+    case 'logs':return navigate('logs');
+    case 'profile':case 'settings':return settings();
+    case 'guide':return guide();
+    case 'projects':return dialog('项目空间',`<p>当前项目 · ${esc(s.project)}</p><p>示例项目会保留本机处置记录。切换后，本次导入的报告和复核意见将从页面移除。</p>`,
+      button('demo','box','示例项目','secondary')+button('import','upload','导入 SARIF','primary'));
+    case 'riskHelp':return dialog('风险等级','<p>按报告的 level 分组。本演示将 error、warning、note / none 分别显示为高、中、低危。若记录省略等级，先读取规则默认值，再回退到 warning。此处未计算 CVSS。</p>');
+    case 'demo': if(s.demo)return navigate('desk');return loadData(DATA.sample,'aurora-api',true);
+    case 'reset':return dialog('重置示例项目','<p>将清除当前浏览器中的样例审核记录和日志，并恢复默认复核阈值。</p>',finish('reset-now','确认重置','undo'));
+    case 'reset-now':s.threshold=.60;return loadData(DATA.sample,'aurora-api',true,true);
+    case 'cancel':return modal.close();
+    case 'risk':s.risk=s.risk===arg?'':arg;s.offset=0;syncSelection(true);return render();
+    case 'filter':return filterDialog();
+    case 'applyfilter':s.risk=$('#risk').value;s.verdict=$('#verdict').value;s.offset=0;modal.close();syncSelection(true);return render();
+    case 'clear':modal.close();resetFilter();syncSelection(true);return render();
+    case 'choose':return selectRow(n);
+    case 'patchview':return selectRow(n,1);
+    case 'back':case 'forth':s.offset+=(a==='forth'?1:-1)*(s.page==='desk'?6:10);syncSelection(true);return render();
+    case 'tab':s.tab=n;render();if(modal.open)$('#expandedDetail').outerHTML=detail(r,true);return;
+    case 'step':return steps(n);
+    case 'rerun':
+      busy=true;render();
+      try {
+        await new Promise(done=>setTimeout(done,360));
+        rows=E.run(src,s.demo,s.threshold);track('重新研判',rows.length+' 条已更新，保留人工决定。');
+        syncSelection();toast('已重新研判 '+rows.length+' 条告警');
+      } finally {busy=false; render();}
+      return;
+    case 'expand':return dialog('告警详情',detail(r,true),'',true);
+    case 'manual':return manual(r);
+    case 'decide':{
+      const note=$('#note').value.trim(), resolution=$('#resolution').value;
+      if(!note) {$('#noteError').textContent='请填写复核依据。';return;}
+      s.edits[r.index]={...edit(r),status:resolution,note:E.clean(note),time:dur()};
+      track('人工复核',displayId(r)+' · '+names[resolution]);
+      modal.close(); s.verdict='';s.tab=0;
+      s.offset=Math.max(0,Math.floor(filtered().findIndex(x=>x.index===r.index)/6)*6);
+      render();toast('复核意见已保存');return;
+    }
+    case 'undo':return dialog('撤销处置','<p>清除这条告警的人工意见与样例验证记录，恢复原始建议。</p>',finish('undo-now','确认撤销','undo'));
+    case 'undo-now':
+      delete s.edits[r.index];track('撤销处置',displayId(r));
+      modal.close();s.tab=0;s.verdict='';s.offset=Math.max(0,Math.floor(filtered().findIndex(x=>x.index===r.index)/6)*6);return render();
+    case 'approve':return approval(r);
+    case 'verify':return verifyApproved(r);
+    case 'advice':return advice(r);
+    case 'patch':if(edit(r).verification?.passed)download(displayId(r)+'.patch.json',patchDoc(r));return;
+    case 'original':{
+      const approved=rows.filter(x=>edit(x).verification?.passed);
+      if(!approved.length)return toast('请先审核补丁并通过验证。');
+      return download('approved-patches.json',approved.map(x=>({file:x.file,patch:patchDoc(x)})));
+    }
+    case 'export':return dialog('导出审计报告',`<p>${esc(s.project)} · 共 ${rows.length} 条告警，含全部复核意见、规范来源与样例验证结果。导出前请检查是否包含敏感信息。</p>`,
+          button('json','file','JSON 数据','secondary')+button('md','download','Markdown 报告','primary'));
+    case 'json':modal.close();return download('AegisAI-report.json',reportData());
+    case 'md':modal.close();return download('AegisAI-report.md',markdown(),'text/markdown');
+    case 'log-export':return download('AegisAI-activity.json',s.logs);
+    case 'eval-export':return download('AegisAI-eval.json',E.evaluate(s.threshold));
+    case 'errors':s.evalFilter=!s.evalFilter;return render();
+    case 'default-cut':return changeCut(.6);
+    case 'import':return openImport();
+    case 'pick':$('#source').value='';return $('#source').click();
+    case 'sample':return download('aurora.sarif',DATA.sample);
+  }
+}
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('[data-act]');
+  if(el) handle(el.dataset.act).catch(err=>{console.error(err);toast('操作未完成，请检查输入。');});
+  else if(ev.target===modal) modal.close();
+});
+document.addEventListener('input',ev=>{
+  const {id,value,selectionStart}=ev.target;
+  if(id==='cut'){$('#cutval').textContent=pct(+value);return;}
+  if(!['query','docsQuery'].includes(id)||ev.isComposing)return;
+  s[id]=value;
+  if(id==='query'){s.offset=0;syncSelection(true);}
+  const y=window.scrollY;
+  render();
+  const el=$('#'+id);el.focus({preventScroll:true});el.setSelectionRange(selectionStart,selectionStart);window.scrollTo(0,y);
+});
+document.addEventListener('compositionend',ev=>{
+  if(['query','docsQuery'].includes(ev.target.id))ev.target.dispatchEvent(new Event('input',{bubbles:true}));
+});
+document.addEventListener('change',ev=>{
+  if(ev.target.id==='source')importFile(ev.target.files[0]);
+  if(ev.target.id==='cut'){changeCut(+ev.target.value);$('#cut')?.focus({preventScroll:true});}
+});
+for(const key of ['dragover','drop'])document.addEventListener(key,ev=>{
+  ev.preventDefault();
+  if(key==='drop'&&ev.target.closest('#drop'))importFile(ev.dataTransfer.files[0]);
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&s.menu&&!modal.open){s.menu=false;render();}});
+render();
+if(server)fetch('/api/status').then(r=>r.json()).then(data=>{s.model=data.model||'';if(s.model)render();}).catch(()=>toast('本机服务未响应，可继续浏览。'));
+
+</script>
+</body></html>
