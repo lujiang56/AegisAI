@@ -1,0 +1,72 @@
+fix	生产环境的实测响应缺少必要保护属性
+fix	线上会话未启用规定的安全属性
+fix	实际返回中未设置安全响应头
+fix	实际日志包含未脱敏的敏感字段
+fix	当前配置明确关闭了保护开关
+fix	生产环境仍在输出原始字段
+fix	线上实测仍然暴露内部调试详情
+fix	检查到线上日志保留了完整凭据
+fix	真实响应中缺少会话安全标记
+fix	实测敏感页面允许缓存
+fix	服务实际返回原始错误详情
+fix	复测仍能在日志中看到明文内容
+fix	已生效的配置未开启敏感信息过滤
+fix	已核实生产实例未设置限制
+fix	线上实测保护开关处于关闭状态
+fix	生产日志存在明文记录
+fix	当前响应缺少必需属性
+fix	线上复测仍然返回敏感信息
+fix	Confirmed missing required flag in live response
+fix	Production logs contain raw sensitive data
+fix	Actual response exposes debug details in production
+fix	Verified disabled protection in live settings
+fix	Observed missing protection in actual output
+fix	Confirmed unmasked field in production logs
+noise	仅为文档示例，生产配置已启用保护
+noise	测试夹具不参与部署
+noise	线上已启用保护，告警来自旧版快照
+noise	历史版本已经下线，当前版本已修正
+noise	扫描结果指向示例文件，未打包上线
+noise	实测已正确设置安全属性
+noise	真实响应已由网关统一添加保护
+noise	已确认敏感字段在输出前完成脱敏
+noise	已验证线上无此问题，属于测试数据
+noise	仅包含模拟数据，不进入生产环境
+noise	该样本属于单元测试，未部署
+noise	该配置已失效，当前策略已生效
+noise	已确认使用占位符，无真实凭据
+noise	仅为说明文档，未参与构建
+noise	线上已正确配置，命中废弃模板
+noise	已确认旧快照与当前版本无关
+noise	网关已统一设置，实测保护有效
+noise	测试数据使用占位符，不参与部署
+noise	Only a test fixture excluded from deployment
+noise	Already fixed in current version, obsolete snapshot
+noise	Sample only, fake data in documentation
+noise	Live value already masked before logging
+noise	Gateway already sets correct header, verified
+noise	Test data only and never deployed
+review	缺少线上证据，无法判断实际状态
+review	当前环境未知，需要补充配置
+review	仅凭模板无法确认最终是否生效
+review	缺少上下文，需人工核对实际响应
+review	未提供运行记录，尚不能确认
+review	证据不足，需要进一步复核
+review	取决于外部配置，实际值未知
+review	无法判断测试文件是否参与构建
+review	未获取到网关的有效配置
+review	需要核实部署范围和真实数据来源
+review	需确认运行时使用哪份配置
+review	未提供完整样本，无法排除风险
+review	无法确认日志是否已脱敏
+review	缺少部署信息，待核实
+review	无法确定响应的最终内容
+review	暂无实测结果，需补充上下文
+review	无法判断保护是否已启用
+review	实际状态未知，需检查网关策略
+review	Insufficient context, needs manual review
+review	Unknown deployment, unable to verify behavior
+review	Missing evidence, need runtime configuration
+review	No sample available for verification
+review	Cannot confirm actual value without context
+review	Requires manual check of effective settings

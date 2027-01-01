@@ -1,0 +1,386 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Aurora Policy Lab",
+          "rules": [
+            {
+              "id": "AURORA.SECURE",
+              "shortDescription": {
+                "text": "会话 Cookie 的 Secure 属性"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-614"
+                ]
+              }
+            },
+            {
+              "id": "AURORA.LOG",
+              "shortDescription": {
+                "text": "日志中的敏感字段"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-532"
+                ]
+              }
+            },
+            {
+              "id": "AURORA.ERROR",
+              "shortDescription": {
+                "text": "异常响应的信息边界"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-209"
+                ]
+              }
+            },
+            {
+              "id": "AURORA.HTTPONLY",
+              "shortDescription": {
+                "text": "限制脚本读取会话 Cookie"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-1004"
+                ]
+              }
+            },
+            {
+              "id": "AURORA.CACHE",
+              "shortDescription": {
+                "text": "敏感响应的缓存策略"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-525"
+                ]
+              }
+            },
+            {
+              "id": "AURORA.MIME",
+              "shortDescription": {
+                "text": "明确响应的媒体类型"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-693"
+                ]
+              }
+            },
+            {
+              "id": "AURORA.SAMESITE",
+              "shortDescription": {
+                "text": "明确跨站 Cookie 策略"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-1275"
+                ]
+              }
+            },
+            {
+              "id": "AURORA.REFERRER",
+              "shortDescription": {
+                "text": "控制来源信息范围"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-200"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "AURORA.SECURE",
+          "level": "error",
+          "message": {
+            "text": "当前配置将 secure 设为 false，线上实测返回的会话 Cookie 缺少 Secure 标记。"
+          },
+          "properties": {
+            "displayTitle": "会话 Cookie 缺少 Secure 属性"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/session.json"
+                },
+                "region": {
+                  "startLine": 4,
+                  "snippet": {
+                    "text": "{\n  \"name\": \"sid\",\n  \"httpOnly\": true,\n  \"secure\": false,\n  \"sameSite\": \"Lax\",\n  \"path\": \"/\"\n}"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.LOG",
+          "level": "error",
+          "message": {
+            "text": "实际日志包含未脱敏的访问令牌，当前日志配置关闭了掩码。"
+          },
+          "properties": {
+            "displayTitle": "访问令牌写入应用日志"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/logger.json"
+                },
+                "region": {
+                  "startLine": 4,
+                  "snippet": {
+                    "text": "{\n  \"level\": \"info\",\n  \"requestId\": true,\n  \"maskToken\": false,\n  \"keepDays\": 7\n}"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.ERROR",
+          "level": "error",
+          "message": {
+            "text": "生产实例在错误响应中仍然返回原始异常详情。"
+          },
+          "properties": {
+            "displayTitle": "错误响应暴露内部堆栈"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "api/errors.json"
+                },
+                "region": {
+                  "startLine": 3,
+                  "snippet": {
+                    "text": "{\n  \"status\": 500,\n  \"includeTrace\": true,\n  \"requestId\": true\n}"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.LOG",
+          "level": "error",
+          "message": {
+            "text": "日志策略取决于部署环境，未提供可验证的输出样本。"
+          },
+          "properties": {
+            "displayTitle": "审计日志可能包含会话标识"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "services/audit.py"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.HTTPONLY",
+          "level": "warning",
+          "message": {
+            "text": "线上会话保护开关处于关闭状态，实测 Cookie 未启用 HttpOnly。"
+          },
+          "properties": {
+            "displayTitle": "会话 Cookie 未启用 HttpOnly"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "portal/cookie.json"
+                },
+                "region": {
+                  "startLine": 4,
+                  "snippet": {
+                    "text": "{\n  \"name\": \"portal\",\n  \"secure\": true,\n  \"httpOnly\": false,\n  \"path\": \"/\"\n}"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.CACHE",
+          "level": "warning",
+          "message": {
+            "text": "个人信息页面实测允许缓存，生产环境仍在返回公开缓存策略。"
+          },
+          "properties": {
+            "displayTitle": "个人资料响应允许缓存"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "account/profile.json"
+                },
+                "region": {
+                  "startLine": 3,
+                  "snippet": {
+                    "text": "{\n  \"scope\": \"profile\",\n  \"cacheControl\": \"public\",\n  \"contentType\": \"application/json\"\n}"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.SAMESITE",
+          "level": "warning",
+          "message": {
+            "text": "登录流程使用外部配置，实际生效的策略未知，需人工核实。"
+          },
+          "properties": {
+            "displayTitle": "跨站 Cookie 策略不明确"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gateway/auth.py"
+                },
+                "region": {
+                  "startLine": 42
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.SECURE",
+          "level": "warning",
+          "message": {
+            "text": "已确认是测试数据，相关夹具不参与部署。"
+          },
+          "properties": {
+            "displayTitle": "测试会话缺少安全属性"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/session_test.py"
+                },
+                "region": {
+                  "startLine": 47
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.ERROR",
+          "level": "warning",
+          "message": {
+            "text": "该文件仅为说明文档中的示例，未打包上线。"
+          },
+          "properties": {
+            "displayTitle": "调试信息可能对外可见"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dev/exception.py"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.MIME",
+          "level": "note",
+          "message": {
+            "text": "实际返回中缺少媒体类型保护，当前配置未设置 nosniff。"
+          },
+          "properties": {
+            "displayTitle": "未限制响应类型嗅探"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/content.json"
+                },
+                "region": {
+                  "startLine": 3,
+                  "snippet": {
+                    "text": "{\n  \"contentType\": \"text/plain\",\n  \"typeOptions\": \"off\",\n  \"encoding\": \"utf-8\"\n}"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.REFERRER",
+          "level": "note",
+          "message": {
+            "text": "未提供网关运行记录，无法判断最终响应。"
+          },
+          "properties": {
+            "displayTitle": "来源信息策略待确认"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gateway/policy.py"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AURORA.MIME",
+          "level": "note",
+          "message": {
+            "text": "实测网关已统一添加保护，实际响应已正确设置。"
+          },
+          "properties": {
+            "displayTitle": "静态资源未声明类型保护"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "static/headers.py"
+                },
+                "region": {
+                  "startLine": 67
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

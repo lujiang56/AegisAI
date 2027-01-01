@@ -1,0 +1,30 @@
+fix	实测线上 Cookie 缺少 Secure 标记
+fix	生产环境日志仍在记录未脱敏的用户信息
+fix	服务把原始错误详情返回给调用者
+fix	当前部署关闭了会话保护开关
+fix	生产环境的页面实测允许敏感内容缓存
+fix	已核实，当前响应未设置媒体类型保护
+fix	实际返回包含内部调试详情
+fix	线上记录存有完整的访问凭据
+fix	Production response exposes raw internal details
+fix	Verified missing header on live service
+noise	测试夹具里的值为占位符
+noise	线上网关已统一添加该标记，复查有效
+noise	示例文件仅用于文档，不参与打包
+noise	运行版本已修正，命中了早期快照
+noise	实际日志输出前已完成脱敏
+noise	仅为模拟数据，未参与部署
+noise	旧版快照已失效，线上保护已启用
+noise	当前部署已设置此属性
+noise	Test fixture only, no deployment
+noise	Obsolete snapshot, current release already fixed
+review	需确认网关有没有覆盖这个配置
+review	缺少最终响应样本
+review	未提供实测信息，无法判断
+review	这条告警的部署环境未知
+review	缺少当前版本的运行记录，需人工核实
+review	是否包含真实数据尚不清楚
+review	需要补充缓存策略的上下文
+review	实际值由外部服务决定，仍需复核
+review	Unable to confirm without runtime data
+review	Needs manual review of deployment context
